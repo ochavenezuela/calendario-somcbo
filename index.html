@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCHA Calendar Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --ob: #1a6fa8;
+      --od: #0d4d7a;
+      --ol: #4da3d9;
+      --ox: #d6eaf5;
+      --oa: #e8700a;
+      --og: #5a5a5a;
+      --border: #dde5ec;
+      --bg: #edf1f5;
+      --white: #fff;
+      --radius: 5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: #333;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .app-header {
+      background: var(--od);
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      border-bottom: 3px solid var(--oa)
+    }
+
+    .logo-bar {
+      background: var(--ob);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center
+    }
+
+    .logo-bar img {
+      height: 34px;
+      background: #fff;
+      border-radius: 4px;
+      padding: 2px
+    }
+
+    .title-bar {
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center
+    }
+
+    .title-bar h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: #fff
+    }
+
+    .title-bar p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .65);
+      margin-top: 2px
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      overflow: hidden
+    }
+
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 0
+    }
+
+    .sb-section {
+      margin-bottom: 2px
+    }
+
+    .sb-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ob);
+      border-bottom: 2px solid var(--ox);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      margin-top: 12px
+    }
+
+    .sb-title:first-child {
+      margin-top: 0
+    }
+
+    .sb-body {
+      overflow: hidden
+    }
+
+    .sb-body.collapsed {
+      max-height: 0 !important
+    }
+
+    .fg {
+      margin-bottom: 8px
+    }
+
+    .fg label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--og);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: .4px
+    }
+
+    .fg input[type=text],
+    .fg input[type=number],
+    .fg select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #c8d6e0;
+      border-radius: var(--radius);
+      font-size: 12px;
+      color: #333;
+      background: #fafcfe
+    }
+
+    .fg input:focus,
+    .fg select:focus {
+      outline: none;
+      border-color: var(--ob)
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      margin-bottom: 8px
+    }
+
+    .mc {
+      padding: 4px 2px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      user-select: none;
+      background: #fafcfe
+    }
+
+    .mc:hover {
+      border-color: var(--ob);
+      background: var(--ox)
+    }
+
+    .mc.on {
+      background: var(--ob);
+      color: #fff;
+      border-color: var(--od)
+    }
+
+    .swatches {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 3px
+    }
+
+    .sw {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .15s
+    }
+
+    .sw:hover {
+      transform: scale(1.2)
+    }
+
+    .sw.on {
+      border-color: #222;
+      transform: scale(1.15)
+    }
+
+    .tog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px
+    }
+
+    .tog-row span {
+      font-size: 12px;
+      color: var(--og)
+    }
+
+    .tog {
+      position: relative;
+      width: 34px;
+      height: 18px
+    }
+
+    .tog input {
+      opacity: 0;
+      width: 0;
+      height: 0
+    }
+
+    .ts {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .ts:before {
+      content: '';
+      position: absolute;
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .2s
+    }
+
+    .tog input:checked+.ts {
+      background: var(--ob)
+    }
+
+    .tog input:checked+.ts:before {
+      transform: translateX(16px)
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 5px
+    }
+
+    .btn-p {
+      background: var(--ob);
+      color: #fff
+    }
+
+    .btn-p:hover {
+      background: var(--od)
+    }
+
+    .btn-a {
+      background: var(--oa);
+      color: #fff
+    }
+
+    .btn-a:hover {
+      opacity: .9
+    }
+
+    .btn-o {
+      background: #fff;
+      color: var(--ob);
+      border: 1px solid var(--ob)
+    }
+
+    .btn-o:hover {
+      background: var(--ox)
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 10px
+    }
+
+    .act-list {
+      max-height: 130px;
+      overflow-y: auto;
+      margin-bottom: 8px
+    }
+
+    .act-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      margin-bottom: 3px;
+      font-size: 11px;
+      background: #fafcfe;
+      cursor: pointer
+    }
+
+    .act-item:hover {
+      background: var(--ox)
+    }
+
+    .act-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .act-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .act-name {
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .act-dates {
+      color: #888;
+      font-size: 10px
+    }
+
+    .preview-wrap {
+      overflow: auto;
+      padding: 14px;
+      background: var(--bg)
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px
+    }
+
+    .preview-bar h2 {
+      font-size: 11px;
+      color: var(--og);
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .orient-btns {
+      display: flex;
+      gap: 3px
+    }
+
+    .ob {
+      padding: 4px 10px;
+      border: 1px solid #c8d6e0;
+      background: #fff;
+      font-size: 11px;
+      cursor: pointer;
+      border-radius: 3px;
+      color: var(--og)
+    }
+
+    .ob.on {
+      background: var(--ob);
+      color: #fff;
+      border-color: var(--ob)
+    }
+
+    .cal-preview {
+      background: #fff;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, .13);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .cal-preview.portrait {
+      max-width: 640px;
+      margin: 0 auto
+    }
+
+    .cal-preview.landscape {
+      max-width: 920px;
+      margin: 0 auto
+    }
+
+    .cal-hdr {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .cal-hdr img {
+      height: 26px;
+      flex-shrink: 0;
+      background: #fff;
+      border-radius: 4px;
+      padding: 2px
+    }
+
+    .ch-title {
+      flex: 1
+    }
+
+    .ch-title h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .ch-title p {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .7);
+      margin-top: 1px
+    }
+
+    .ch-year {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1
+    }
+
+    .months-wrap {
+      padding: 10px;
+      display: grid;
+      gap: 10px
+    }
+
+    .months-wrap.c1 {
+      grid-template-columns: 1fr
+    }
+
+    .months-wrap.c2 {
+      grid-template-columns: 1fr 1fr
+    }
+
+    .months-wrap.c3 {
+      grid-template-columns: 1fr 1fr 1fr
+    }
+
+    .month-box {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .month-hdr {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .month-hdr h3 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .month-hdr .yr {
+      font-size: 9px;
+      color: rgba(255, 255, 255, .65);
+      background: rgba(0, 0, 0, .15);
+      padding: 1px 6px;
+      border-radius: 10px
+    }
+
+    .dow-row {
+      display: grid
+    }
+
+    .dow-cell {
+      text-align: center;
+      padding: 3px 1px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+      color: #fff
+    }
+
+    .days-grid {
+      display: grid
+    }
+
+    .day-cell {
+      background: #fff;
+      position: relative;
+      cursor: pointer;
+      border-right: 1px solid #e4ecf2;
+      border-bottom: 1px solid #e4ecf2;
+      padding: 2px 2px 2px;
+      overflow: hidden;
+      transition: background .1s;
+      display: flex;
+      flex-direction: column
+    }
+
+    .day-cell:hover {
+      background: #eef6fc !important
+    }
+
+    .day-cell.empty {
+      background: #f8fafc !important;
+      cursor: default
+    }
+
+    .day-cell.empty:hover {
+      background: #f8fafc !important
+    }
+
+    .day-cell.weekend {
+      background: #eef6fc
+    }
+
+    .day-num {
+      font-size: 10px;
+      font-weight: 400;
+      color: #444;
+      line-height: 1;
+      margin-bottom: 1px;
+      padding-left: 2px;
+      flex-shrink: 0
+    }
+
+    .day-cell.weekend .day-num {
+      color: var(--ob);
+      font-weight: 600
+    }
+
+    .act-bar {
+      font-size: 7.5px;
+      font-weight: 600;
+      border-radius: 2px;
+      padding: 1px 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 1px;
+      line-height: 1.4;
+      cursor: pointer;
+      position: relative
+    }
+
+    .act-bar:hover {
+      opacity: .8;
+      filter: brightness(1.05)
+    }
+
+    .act-bar.sp-s {
+      border-radius: 2px 0 0 2px;
+      padding-right: 0;
+      margin-right: -1px
+    }
+
+    .act-bar.sp-m {
+      border-radius: 0;
+      padding-left: 2px;
+      padding-right: 0;
+      margin-left: -1px;
+      margin-right: -1px
+    }
+
+    .act-bar.sp-e {
+      border-radius: 0 2px 2px 0;
+      padding-left: 2px;
+      margin-left: -1px
+    }
+
+    .act-bar.sp-f {
+      border-radius: 2px
+    }
+
+    .notes-row {
+      border-top: 1px solid var(--border);
+      padding: 4px 7px;
+      background: #fafcfe
+    }
+
+    .notes-lbl {
+      font-size: 7px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #bbb;
+      margin-bottom: 2px
+    }
+
+    .notes-line {
+      height: 13px;
+      border-bottom: 1px dashed #dde5ec
+    }
+
+    .cal-ftr {
+      border-top: 2px solid;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .cal-ftr span {
+      font-size: 8px;
+      color: #aaa
+    }
+
+    .cal-ftr strong {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--ob);
+      letter-spacing: .8px
+    }
+
+    .status {
+      flex-shrink: 0;
+      background: var(--od);
+      color: rgba(255, 255, 255, .75);
+      font-size: 11px;
+      padding: 3px 16px
+    }
+
+    .status b {
+      color: #fff
+    }
+
+    /* MODAL */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center
+    }
+
+    .overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      padding: 22px;
+      width: 440px;
+      max-width: 95vw;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .22);
+      position: relative
+    }
+
+    .modal h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--od);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--ox)
+    }
+
+    .mclose {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #888;
+      line-height: 1
+    }
+
+    .mclose:hover {
+      color: #333
+    }
+
+    .modal .fg {
+      margin-bottom: 10px
+    }
+
+    .modal .fg label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--og);
+      margin-bottom: 3px;
+      text-transform: uppercase
+    }
+
+    .modal .fg input,
+    .modal .fg textarea,
+    .modal .fg select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c8d6e0;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-family: inherit
+    }
+
+    .modal .fg input:focus,
+    .modal .fg textarea:focus {
+      outline: none;
+      border-color: var(--ob)
+    }
+
+    .modal .fg textarea {
+      min-height: 52px;
+      resize: vertical
+    }
+
+    .drow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .csw-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 3px
+    }
+
+    .csw {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .15s
+    }
+
+    .csw:hover {
+      transform: scale(1.2)
+    }
+
+    .csw.on {
+      border-color: #222;
+      transform: scale(1.15)
+    }
+
+    .mactions {
+      display: flex;
+      gap: 7px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border)
+    }
+
+    .mactions button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .m-save {
+      background: var(--ob);
+      color: #fff
+    }
+
+    .m-save:hover {
+      background: var(--od)
+    }
+
+    .m-del {
+      background: #fff;
+      color: #c0392b;
+      border: 1px solid #c0392b !important
+    }
+
+    .m-del:hover {
+      background: #fdf0f0
+    }
+
+    .m-cancel {
+      background: #f0f4f8;
+      color: #555
+    }
+
+    .m-cancel:hover {
+      background: #e0e8ee
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--ob);
+      background: var(--ox);
+      border-left: 3px solid var(--ob);
+      padding: 6px 8px;
+      border-radius: 0 3px 3px 0;
+      margin-bottom: 8px
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-header">
+    <div class="logo-bar">
+      <img src="https://images4.imagebam.com/f2/74/67/MEZQJH3_o.PNG" alt="OCHA Logo" class="header-logo"
+        onerror="this.outerHTML='<span style=\'color:#fff;font-weight:900;font-size:16px;letter-spacing:1px\'>OCHA</span>'">
+    </div>
+    <div class="title-bar">
+      <h1>Calendar Generator</h1>
+      <p>Haz clic en cualquier día del calendario para agregar actividades &nbsp;·&nbsp; Multi-día · Auto-tamaño · PDF
+        de alta calidad</p>
+    </div>
+  </div>
+
+  <div class="status" id="statusBar">
+    💡 <b>Tip:</b> Clic en cualquier día para agregar actividades. Las actividades multi-día se muestran como barras
+    conectadas.
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">General <span>▾</span></div>
+        <div class="sb-body">
+          <div class="fg"><label>Título</label><input type="text" id="docTitle"
+              value="OCHA Venezuela — Calendario 2026"></div>
+          <div class="fg"><label>Subtítulo</label><input type="text" id="docSubtitle"
+              value="Sub-Oficina Maracaibo · Estados Occidente"></div>
+          <div class="fg"><label>Año</label><input type="number" id="calYear" value="2026" min="2020" max="2040"></div>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">Meses <span>▾</span></div>
+        <div class="sb-body">
+          <div class="month-grid" id="monthGrid"></div>
+          <div style="display:flex;gap:4px;margin-bottom:8px">
+            <button class="btn btn-o btn-sm" onclick="selAll()">Todos</button>
+            <button class="btn btn-o btn-sm" onclick="selNone()">Ninguno</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">Diseño <span>▾</span></div>
+        <div class="sb-body">
+          <div class="fg"><label>Color principal</label>
+            <div class="swatches" id="cpri">
+              <div class="sw on" data-c="#1a6fa8" style="background:#1a6fa8"></div>
+              <div class="sw" data-c="#0d4d7a" style="background:#0d4d7a"></div>
+              <div class="sw" data-c="#e8700a" style="background:#e8700a"></div>
+              <div class="sw" data-c="#1a7a4a" style="background:#1a7a4a"></div>
+              <div class="sw" data-c="#6a3d9a" style="background:#6a3d9a"></div>
+              <div class="sw" data-c="#b22222" style="background:#b22222"></div>
+              <div class="sw" data-c="#2d6e8e" style="background:#2d6e8e"></div>
+              <div class="sw" data-c="#555" style="background:#555"></div>
+            </div>
+          </div>
+          <div class="fg"><label>Acento</label>
+            <div class="swatches" id="cacc">
+              <div class="sw on" data-a="#e8700a" style="background:#e8700a"></div>
+              <div class="sw" data-a="#c0392b" style="background:#c0392b"></div>
+              <div class="sw" data-a="#27ae60" style="background:#27ae60"></div>
+              <div class="sw" data-a="#8e44ad" style="background:#8e44ad"></div>
+              <div class="sw" data-a="#2980b9" style="background:#2980b9"></div>
+              <div class="sw" data-a="#f39c12" style="background:#f39c12"></div>
+            </div>
+          </div>
+          <div class="fg"><label>Columnas</label>
+            <select id="colsN">
+              <option value="1">1 mes por fila</option>
+              <option value="2" selected>2 por fila</option>
+              <option value="3">3 por fila</option>
+            </select>
+          </div>
+          <div class="fg"><label>Primer día</label>
+            <select id="firstDay">
+              <option value="1" selected>Lunes</option>
+              <option value="0">Domingo</option>
+            </select>
+          </div>
+          <div class="tog-row"><span>Fines de semana</span><label class="tog"><input type="checkbox" id="showWE"
+                checked><span class="ts"></span></label></div>
+          <div class="tog-row"><span>Núm. de semana</span><label class="tog"><input type="checkbox" id="showWN"><span
+                class="ts"></span></label></div>
+          <div class="tog-row"><span>Espacio notas</span><label class="tog"><input type="checkbox" id="showNotes"><span
+                class="ts"></span></label></div>
+          <div class="tog-row"><span>Auto-tamaño celdas</span><label class="tog"><input type="checkbox" id="autoSize"
+                checked><span class="ts"></span></label></div>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">Actividades <span>▾</span></div>
+        <div class="sb-body">
+          <div class="hint">Clic en cualquier día del calendario para agregar actividades directamente.</div>
+          <div class="act-list" id="actList"></div>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-p" style="flex:2" onclick="openModal(null)">+ Nueva actividad</button>
+            <button class="btn btn-o btn-sm" style="flex:1" onclick="clearAll()">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">Exportar <span>▾</span></div>
+        <div class="sb-body">
+          <button class="btn btn-p" onclick="exportPDF('portrait')">⬇ PDF Vertical A4</button>
+          <button class="btn btn-a" onclick="exportPDF('landscape')">⬇ PDF Horizontal A4</button>
+          <button class="btn btn-o" onclick="window.print()">🖨 Imprimir</button>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+
+    <div class="preview-wrap">
+      <div class="preview-bar">
+        <h2>Vista previa · Clic en un día para agregar actividades</h2>
+        <div class="orient-btns">
+          <button class="ob on" id="btnP" onclick="setOrient('portrait')">Vertical</button>
+          <button class="ob" id="btnL" onclick="setOrient('landscape')">Horizontal</button>
+        </div>
+      </div>
+      <div class="cal-preview portrait" id="calPreview"></div>
+    </div>
+  </div><!-- /app-body -->
+
+  <!-- MODAL -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button class="mclose" onclick="closeModal()">×</button>
+      <h3 id="mTitle">Nueva actividad</h3>
+      <div class="fg"><label>Título *</label><input type="text" id="mName"
+          placeholder="Ej. Reunión FLC, Misión de campo…"></div>
+      <div class="fg"><label>Descripción / Notas</label><textarea id="mDesc"
+          placeholder="Detalles opcionales…"></textarea></div>
+      <div class="drow">
+        <div class="fg"><label>Fecha inicio *</label><input type="date" id="mStart"></div>
+        <div class="fg"><label>Fecha fin (multi-día)</label><input type="date" id="mEnd"></div>
+      </div>
+      <div class="fg"><label>Color de la actividad</label>
+        <div class="csw-row" id="mColors">
+          <div class="csw on" data-col="#1a6fa8" style="background:#1a6fa8"></div>
+          <div class="csw" data-col="#e8700a" style="background:#e8700a"></div>
+          <div class="csw" data-col="#1a7a4a" style="background:#1a7a4a"></div>
+          <div class="csw" data-col="#b22222" style="background:#b22222"></div>
+          <div class="csw" data-col="#6a3d9a" style="background:#6a3d9a"></div>
+          <div class="csw" data-col="#2d6e8e" style="background:#2d6e8e"></div>
+          <div class="csw" data-col="#27ae60" style="background:#27ae60"></div>
+          <div class="csw" data-col="#e67e22" style="background:#e67e22"></div>
+          <div class="csw" data-col="#8e44ad" style="background:#8e44ad"></div>
+          <div class="csw" data-col="#16a085" style="background:#16a085"></div>
+          <div class="csw" data-col="#c0392b" style="background:#c0392b"></div>
+          <div class="csw" data-col="#555" style="background:#555"></div>
+        </div>
+      </div>
+      <div class="mactions">
+        <button class="m-save" onclick="saveAct()">Guardar</button>
+        <button class="m-del" id="mDel" style="display:none" onclick="deleteAct()">Eliminar</button>
+        <button class="m-cancel" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const sb = supabase.createClient('https://szqrlhygfxesnrklmrpz.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6cXJsaHlnZnhlc25ya2xtcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNDAwNTgsImV4cCI6MjA4ODkxNjA1OH0.sIXQKWx_IvWWv-ZGEYMoc734_wEHSOAqCDIIs1BcATo');
+
+    // ── STATE ──
+    const MN = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const MNS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const DLM = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+    const DLS = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
+
+    let S = { primary: '#1a6fa8', accent: '#e8700a', months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], acts: [], orient: 'portrait' };
+    let editId = null, mColor = '#1a6fa8';
+
+    // ── UTILS ──
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2) }
+    function pad(n) { return String(n).padStart(2, '0') }
+    function ds(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}` }
+    function rgb(hex) { const n = parseInt(hex.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
+    function hexA(hex, a) { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})` }
+    function lighty(hex, a) { const [r, g, b] = rgb(hex); return `rgb(${Math.min(255, r + a)},${Math.min(255, g + a)},${Math.min(255, b + a)})` }
+    function txtOn(hex) { const [r, g, b] = rgb(hex); return (r * 299 + g * 587 + b * 114) / 1000 > 145 ? '#1a1a1a' : '#ffffff' }
+    function wkNum(date) { const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())); const dn = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dn); const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return Math.ceil((((d - y0) / 86400000) + 1) / 7) }
+
+    function actDays(act) {
+      const s = new Date(act.start + 'T00:00:00'), e = act.end ? new Date(act.end + 'T00:00:00') : new Date(act.start + 'T00:00:00');
+      const r = [];
+      for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) r.push(ds(d.getFullYear(), d.getMonth(), d.getDate()));
+      return r;
+    }
+
+    function actsForDate(dateStr) { return S.acts.filter(a => actDays(a).includes(dateStr)) }
+
+    // ── SIDEBAR TOGGLE ──
+    function toggleSb(el) { const b = el.nextElementSibling; const a = el.querySelector('span:last-child'); const open = b.style.maxHeight !== '0px' && b.style.maxHeight !== ''; b.style.maxHeight = open ? '0px' : (b.scrollHeight + 500) + 'px'; a.textContent = open ? '▸' : '▾'; }
+
+    // ── MONTH GRID ──
+    function buildMonths() {
+      const g = document.getElementById('monthGrid'); g.innerHTML = '';
+      MNS.forEach((n, i) => { const d = document.createElement('div'); d.className = 'mc' + (S.months.includes(i) ? ' on' : ''); d.textContent = n; d.onclick = () => { if (S.months.includes(i)) { if (S.months.length > 1) S.months = S.months.filter(m => m !== i); } else { S.months.push(i); S.months.sort((a, b) => a - b); } buildMonths(); render(); }; g.appendChild(d); });
+    }
+    function selAll() { S.months = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; buildMonths(); render(); }
+    function selNone() { S.months = [0]; buildMonths(); render(); }
+
+    // ── COLOR PICKERS ──
+    document.querySelectorAll('#cpri .sw').forEach(s => { s.onclick = () => { document.querySelectorAll('#cpri .sw').forEach(x => x.classList.remove('on')); s.classList.add('on'); S.primary = s.dataset.c; render(); }; });
+    document.querySelectorAll('#cacc .sw').forEach(s => { s.onclick = () => { document.querySelectorAll('#cacc .sw').forEach(x => x.classList.remove('on')); s.classList.add('on'); S.accent = s.dataset.a; render(); }; });
+
+    // ── ORIENTATION ──
+    function setOrient(o) { S.orient = o; document.getElementById('calPreview').className = 'cal-preview ' + o; document.getElementById('btnP').classList.toggle('on', o === 'portrait'); document.getElementById('btnL').classList.toggle('on', o === 'landscape'); }
+
+    // ── MODAL ──
+    function openModal(dateStr, eid) {
+      editId = eid || null;
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('mDel').style.display = eid ? 'block' : 'none';
+      if (eid) { const a = S.acts.find(x => x.id === eid); document.getElementById('mTitle').textContent = 'Editar actividad'; document.getElementById('mName').value = a.title; document.getElementById('mDesc').value = a.desc || ''; document.getElementById('mStart').value = a.start; document.getElementById('mEnd').value = a.end || ''; setMColor(a.color); }
+      else { document.getElementById('mTitle').textContent = 'Nueva actividad'; document.getElementById('mName').value = ''; document.getElementById('mDesc').value = ''; document.getElementById('mStart').value = dateStr || ''; document.getElementById('mEnd').value = ''; setMColor(S.accent); }
+      setTimeout(() => document.getElementById('mName').focus(), 80);
+    }
+    function setMColor(c) { mColor = c; document.querySelectorAll('#mColors .csw').forEach(s => s.classList.toggle('on', s.dataset.col === c)); }
+    document.querySelectorAll('#mColors .csw').forEach(s => { s.onclick = () => setMColor(s.dataset.col); });
+    function closeModal() { document.getElementById('overlay').classList.remove('open'); editId = null; }
+    document.getElementById('overlay').addEventListener('click', e => { if (e.target === document.getElementById('overlay')) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    async function saveAct() {
+      const title = document.getElementById('mName').value.trim(), start = document.getElementById('mStart').value, end = document.getElementById('mEnd').value || null;
+      if (!title) { alert('El título es obligatorio'); return; }
+      if (!start) { alert('La fecha de inicio es obligatoria'); return; }
+      if (end && end < start) { alert('La fecha fin no puede ser anterior al inicio'); return; }
+      const desc = document.getElementById('mDesc').value;
+      if (editId) {
+        const a = S.acts.find(x => x.id === editId);
+        a.title = title; a.desc = desc; a.start = start; a.end = end; a.color = mColor;
+        await sb.from('activities').update({ title, desc, start, end, color: mColor }).eq('id', editId);
+      }
+      else {
+        const act = { id: uid(), title, desc, start, end, color: mColor };
+        S.acts.push(act);
+        await sb.from('activities').insert([act]);
+      }
+      closeModal(); render(); renderActList();
+    }
+    async function deleteAct() {
+      if (!confirm('¿Eliminar esta actividad?')) return;
+      const idToDelete = editId;
+      S.acts = S.acts.filter(a => a.id !== editId);
+      closeModal(); render(); renderActList();
+      await sb.from('activities').delete().eq('id', idToDelete);
+    }
+    async function clearAll() {
+      if (!S.acts.length) return;
+      if (!confirm('¿Borrar todas las actividades?')) return;
+      const ids = S.acts.map(a => a.id);
+      S.acts = []; render(); renderActList();
+      if (ids.length) await sb.from('activities').delete().in('id', ids);
+    }
+
+    // ── SIDEBAR ACT LIST ──
+    function renderActList() {
+      const el = document.getElementById('actList');
+      if (!S.acts.length) { el.innerHTML = '<div style="font-size:11px;color:#bbb;padding:4px 0">Sin actividades</div>'; return; }
+      const sorted = [...S.acts].sort((a, b) => a.start.localeCompare(b.start));
+      el.innerHTML = sorted.map(a => `<div class="act-item" onclick="openModal(null,'${a.id}')" style="border-left:3px solid ${a.color}"><div class="act-dot" style="background:${a.color}"></div><div class="act-info"><div class="act-name">${a.title}</div><div class="act-dates">${a.start}${a.end && a.end !== a.start ? ' → ' + a.end : ''}</div></div></div>`).join('');
+    }
+
+    // ── MAIN RENDER ──
+    function render() {
+      const year = parseInt(document.getElementById('calYear').value) || 2026;
+      const cols = parseInt(document.getElementById('colsN').value);
+      const fd = parseInt(document.getElementById('firstDay').value);
+      const we = document.getElementById('showWE').checked;
+      const wn = document.getElementById('showWN').checked;
+      const nt = document.getElementById('showNotes').checked;
+      const as = document.getElementById('autoSize').checked;
+      const ttl = document.getElementById('docTitle').value;
+      const sub = document.getElementById('docSubtitle').value;
+      const pri = S.primary, acc = S.accent;
+      const dl = fd === 1 ? DLM : DLS;
+
+      let h = `<div class="cal-hdr" style="background:${pri}">
+    <img src="https://images4.imagebam.com/f2/74/67/MEZQJH3_o.PNG" alt="OCHA Logo" class="header-logo" onerror="this.style.display='none'">
+    <div class="ch-title"><h2>${ttl || 'Calendario OCHA'}</h2>${sub ? `<p>${sub}</p>` : ''}</div>
+    <div class="ch-year">${year}</div>
+  </div><div style="height:3px;background:${acc}"></div>`;
+
+      h += `<div class="months-wrap c${cols}">`;
+
+      S.months.forEach(mi => {
+        const dim = new Date(year, mi + 1, 0).getDate();
+        const fd0 = new Date(year, mi, 1).getDay();
+        const off = fd === 1 ? (fd0 + 6) % 7 : fd0;
+        const wks = Math.ceil((off + dim) / 7);
+        const wkC = wn ? '24px ' : '';
+        const gcols = `${wkC}repeat(7,1fr)`;
+
+        // compute max acts per cell for auto-size
+        let maxA = 0;
+        if (as) { for (let d = 1; d <= dim; d++) { const n = actsForDate(ds(year, mi, d)).length; if (n > maxA) maxA = n; } }
+        const minH = as ? Math.max(28, 16 + Math.max(maxA, 0) * 14) : 32;
+
+        h += `<div class="month-box" style="border-color:${hexA(pri, .3)}">`;
+        h += `<div class="month-hdr" style="background:${pri}"><h3>${MN[mi]}</h3><span class="yr">${year}</span></div>`;
+        h += `<div class="dow-row" style="grid-template-columns:${gcols};background:${hexA(pri, .78)}">`;
+        if (wn) h += `<div class="dow-cell" style="font-size:7px;opacity:.55">#</div>`;
+        dl.forEach(d => { h += `<div class="dow-cell">${d}</div>`; });
+        h += `</div>`;
+
+        h += `<div class="days-grid" style="grid-template-columns:${gcols}">`;
+
+        const total = wks * 7;
+        for (let cell = 0; cell < total; cell++) {
+          const dn = cell - off + 1;
+          const col = cell % 7;
+
+          // week num column
+          if (wn && col === 0) {
+            const wdate = dn >= 1 && dn <= dim ? new Date(year, mi, dn) : (dn < 1 ? new Date(year, mi, 1) : new Date(year, mi, dim));
+            h += `<div style="background:${hexA(pri, .06)};min-height:${minH}px;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;font-size:7px;font-weight:700;color:${pri};border-right:1px solid #e4ecf2;border-bottom:1px solid #e4ecf2">${wkNum(wdate)}</div>`;
+          }
+
+          if (dn < 1 || dn > dim) { h += `<div class="day-cell empty" style="min-height:${minH}px"></div>`; continue; }
+
+          const dow = new Date(year, mi, dn).getDay();
+          const isWE = we && (dow === 0 || dow === 6);
+          const dstr = ds(year, mi, dn);
+          const dActs = actsForDate(dstr);
+
+          h += `<div class="day-cell${isWE ? ' weekend' : ''}" style="min-height:${minH}px" onclick="handleClick(event,'${dstr}')">`;
+          h += `<div class="day-num">${dn}</div>`;
+
+          // activity bars
+          dActs.forEach(act => {
+            const days = actDays(act), idx = days.indexOf(dstr);
+            const isS = idx === 0, isE = idx === days.length - 1, multi = days.length > 1;
+            let cls = 'sp-f';
+            if (multi) { if (isS && !isE) cls = 'sp-s'; else if (!isS && isE) cls = 'sp-e'; else if (!isS && !isE) cls = 'sp-m'; }
+            const fg = txtOn(act.color);
+            // For multi-day, show text only on first occurrence visible in this cell
+            const showTxt = isS || (idx > 0 && col === 0 && !isS);
+            h += `<div class="act-bar ${cls}" style="background:${hexA(act.color, .9)};color:${fg}" title="${act.title}${act.desc ? ' · ' + act.desc : ''}" onclick="event.stopPropagation();openModal(null,'${act.id}')">${showTxt ? act.title : '&nbsp;'}</div>`;
+          });
+
+          h += `</div>`;
+        }
+        h += `</div>`;// days-grid
+
+        if (nt) h += `<div class="notes-row"><div class="notes-lbl">Notas</div><div class="notes-line"></div><div class="notes-line"></div></div>`;
+        h += `</div>`;// month-box
+      });
+
+      h += `</div>`;// months-wrap
+      h += `<div class="cal-ftr" style="border-top-color:${acc}"><span>United Nations Office for the Coordination of Humanitarian Affairs</span><strong>OCHA · ${year}</strong></div>`;
+
+      document.getElementById('calPreview').innerHTML = h;
+    }
+
+    function handleClick(e, dstr) { if (e.target.classList.contains('act-bar')) return; openModal(dstr); }
+
+    // ── LIVE UPDATES ──
+    ['docTitle', 'docSubtitle', 'calYear', 'colsN', 'firstDay'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    ['showWE', 'showWN', 'showNotes', 'autoSize'].forEach(id => document.getElementById(id).addEventListener('change', render));
+
+    // ════════════════════════════════════════
+    // PDF EXPORT — HIGH QUALITY
+    // ════════════════════════════════════════
+    async function exportPDF(orientation) {
+      const { jsPDF } = window.jspdf;
+      const year = parseInt(document.getElementById('calYear').value) || 2026;
+      const title = document.getElementById('docTitle').value || 'OCHA Calendar';
+      const subtitle = document.getElementById('docSubtitle').value || '';
+      const pri = S.primary, acc = S.accent;
+      const fd = parseInt(document.getElementById('firstDay').value);
+      const we = document.getElementById('showWE').checked;
+      const wn = document.getElementById('showWN').checked;
+      const nt = document.getElementById('showNotes').checked;
+      const cols = parseInt(document.getElementById('colsN').value);
+      const dl = fd === 1 ? DLM : DLS;
+      const isL = orientation === 'landscape';
+
+      const pdf = new jsPDF({ orientation: isL ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true, precision: 4, putOnlyUsedFonts: true, floatPrecision: 'smart' });
+      pdf.setProperties({ title, subject: subtitle, author: 'OCHA Venezuela', creator: 'OCHA Calendar Generator' });
+
+      const PW = isL ? 297 : 210, PH = isL ? 210 : 297, M = 10, CW = PW - M * 2;
+
+      function fr(hex) { const n = parseInt(hex.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
+      function sf(hex) { const [r, g, b] = fr(hex); pdf.setFillColor(r, g, b) }
+      function sd(hex) { const [r, g, b] = fr(hex); pdf.setDrawColor(r, g, b) }
+      function st(hex) { const [r, g, b] = fr(hex); pdf.setTextColor(r, g, b) }
+      function blend(hex, a) { const [r, g, b] = fr(hex); return [Math.min(255, r + a), Math.min(255, g + a), Math.min(255, b + a)] }
+      function ton(hex) { const [r, g, b] = fr(hex); return (r * 299 + g * 587 + b * 114) / 1000 > 145 ? [30, 30, 30] : [255, 255, 255] }
+      function pActDays(act) { const s = new Date(act.start + 'T00:00:00'), e = act.end ? new Date(act.end + 'T00:00:00') : new Date(act.start + 'T00:00:00'); const r = []; for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) r.push(ds(d.getFullYear(), d.getMonth(), d.getDate())); return r; }
+
+      const rowsPerPage = isL ? 2 : 3;
+      const mpp = cols * rowsPerPage;
+      const pages = [];
+      for (let i = 0; i < S.months.length; i += mpp) pages.push(S.months.slice(i, i + mpp));
+
+      const [ar, ag, ab] = fr(acc);
+
+      pages.forEach((pMs, pi) => {
+        if (pi > 0) pdf.addPage();
+        let y = M;
+
+        // HEADER
+        const HDR = 22;
+        sf(pri); pdf.rect(M, y, CW, HDR, 'F');
+        pdf.setFillColor(ar, ag, ab); pdf.rect(M, y, 3, HDR, 'F');
+        pdf.setFillColor(ar, ag, ab); pdf.rect(M, y + HDR, CW, 1.2, 'F');
+        // OCHA text
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); st('#ffffff');
+        pdf.text('OCHA', M + 6, y + 11);
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.setTextColor(200, 225, 245);
+        pdf.text('United Nations Office for the Coordination of Humanitarian Affairs', M + 6, y + 17);
+        // separator
+        pdf.setDrawColor(255, 255, 255); pdf.setLineWidth(0.25);
+        pdf.line(M + 48, y + 4, M + 48, y + HDR - 4);
+        // title
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); st('#ffffff');
+        pdf.text(title, M + 52, y + 11);
+        if (subtitle) { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(210, 230, 245); pdf.text(subtitle, M + 52, y + 17); }
+        // year
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(20); st('#ffffff');
+        pdf.text(String(year), PW - M - 2, y + 15, { align: 'right' });
+
+        y += HDR + 1.2 + 4;
+
+        const rows = Math.ceil(pMs.length / cols), FTRH = 8, avH = PH - y - M - FTRH;
+        const mW = (CW - (cols - 1) * 3) / cols, mH = avH / rows;
+
+        pMs.forEach((mi, idx) => {
+          const col = idx % cols, row = Math.floor(idx / cols);
+          const mx = M + col * (mW + 3), my = y + row * mH, mw = mW, mh = mH - 2;
+
+          const dim = new Date(year, mi + 1, 0).getDate();
+          const fd0 = new Date(year, mi, 1).getDay();
+          const off = fd === 1 ? (fd0 + 6) % 7 : fd0;
+          const wks = Math.ceil((off + dim) / 7);
+
+          const MHDR = 8, DLH = 5.5;
+          const wkW = wn ? 5.5 : 0, dW = (mw - wkW) / 7;
+          const notH = nt ? 10 : 0;
+          const cellH = (mh - MHDR - DLH - notH) / wks;
+          const gridTop = my + MHDR + DLH;
+
+          // month header
+          sf(pri); pdf.rect(mx, my, mw, MHDR, 'F');
+          pdf.setFillColor(ar, ag, ab); pdf.rect(mx, my, 2, MHDR, 'F');
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); st('#ffffff');
+          pdf.text(MN[mi].toUpperCase(), mx + 5, my + 5.5);
+          pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.setTextColor(200, 225, 245);
+          pdf.text(String(year), mx + mw - 2, my + 5.5, { align: 'right' });
+
+          // dow row
+          const dlBg = blend(pri, 30);
+          pdf.setFillColor(dlBg[0], dlBg[1], dlBg[2]); pdf.rect(mx, my + MHDR, mw, DLH, 'F');
+          dl.forEach((d, di) => { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5); pdf.setTextColor(255, 255, 255); pdf.text(d, mx + wkW + di * dW + dW / 2, my + MHDR + 3.8, { align: 'center' }); });
+          if (wn) { pdf.setFontSize(4.5); pdf.setTextColor(220, 235, 250); pdf.text('#', mx + wkW / 2, my + MHDR + 3.8, { align: 'center' }); }
+
+          // cell backgrounds
+          for (let w = 0; w < wks; w++) {
+            for (let dc = 0; dc < 7; dc++) {
+              const ci = w * 7 + dc, dn = ci - off + 1;
+              const cx = mx + wkW + dc * dW, cy = gridTop + w * cellH;
+              if (dn >= 1 && dn <= dim) { const dow = new Date(year, mi, dn).getDay(); if (we && (dow === 0 || dow === 6)) { const bl = blend(pri, 230); pdf.setFillColor(bl[0], bl[1], bl[2]); } else pdf.setFillColor(255, 255, 255); }
+              else pdf.setFillColor(248, 250, 252);
+              pdf.rect(cx, cy, dW, cellH, 'F');
+            }
+          }
+          // grid lines
+          pdf.setDrawColor(210, 220, 232); pdf.setLineWidth(0.1);
+          for (let w = 0; w <= wks; w++) pdf.line(mx + wkW, gridTop + w * cellH, mx + mw, gridTop + w * cellH);
+          for (let dc = 0; dc <= 7; dc++) pdf.line(mx + wkW + dc * dW, gridTop, mx + wkW + dc * dW, gridTop + wks * cellH);
+
+          // day numbers
+          for (let dn = 1; dn <= dim; dn++) {
+            const ci = off + dn - 1, dc = ci % 7, wr = Math.floor(ci / 7);
+            const cx = mx + wkW + dc * dW, cy = gridTop + wr * cellH;
+            const dow = new Date(year, mi, dn).getDay(), isWE = we && (dow === 0 || dow === 6);
+            const [pr, pg, pb] = fr(pri);
+            if (isWE) pdf.setTextColor(pr, pg, pb); else pdf.setTextColor(40, 40, 40);
+            pdf.setFont('helvetica', isWE ? 'bold' : 'normal'); pdf.setFontSize(6);
+            pdf.text(String(dn), cx + 1.5, cy + 4.5);
+          }
+
+          // ── ACTIVITY BARS ──
+          const cellY = {};
+          const sortedActs = [...S.acts].sort((a, b) => a.start.localeCompare(b.start));
+          const BAR = 3.5, PAD = 0.4;
+
+          sortedActs.forEach(act => {
+            const adays = pActDays(act);
+            // find days in this month
+            const mdays = adays.filter(d => { const [, m2] = d.split('-').map(Number); return parseInt(d.slice(0, 4)) === year && m2 === mi + 1; });
+            if (!mdays.length) return;
+
+            mdays.forEach(dstr => {
+              const [, , dd] = dstr.split('-').map(Number);
+              const ci = off + dd - 1, dc = ci % 7, wr = Math.floor(ci / 7);
+              const cx = mx + wkW + dc * dW, cy = gridTop + wr * cellH;
+              const ySlot = cellY[dstr] || 0;
+              const yOff = 4.8 + ySlot * (BAR + PAD);
+              if (yOff + BAR > cellH - 0.5) return; // don't overflow cell
+
+              const isS = dstr === adays[0], isE = dstr === adays[adays.length - 1], multi = adays.length > 1;
+              let bx = cx + PAD, bw = dW - PAD * 2;
+              if (multi) {
+                if (isS && !isE) { bw = dW - PAD; }
+                else if (!isS && isE) { bx = cx; bw = dW - PAD; }
+                else if (!isS && !isE) { bx = cx; bw = dW; }
+              }
+
+              const [acR2, acG2, acB2] = fr(act.color);
+              pdf.setFillColor(acR2, acG2, acB2);
+
+              // draw bar
+              try {
+                if (!multi || (isS && isE)) pdf.roundedRect(bx, cy + yOff, bw, BAR, 0.8, 0.8, 'F');
+                else if (isS) pdf.roundedRect(bx, cy + yOff, bw, BAR, 0.8, 0, 'F');
+                else if (isE) pdf.roundedRect(bx, cy + yOff, bw, BAR, 0, 0.8, 'F');
+                else pdf.rect(bx, cy + yOff, bw, BAR, 'F');
+              } catch (e) { pdf.rect(bx, cy + yOff, bw, BAR, 'F'); }
+
+              // label on first occurrence
+              if (isS || (adays.indexOf(dstr) > 0 && dc === 0)) {
+                const [tr, tg, tb] = ton(act.color);
+                pdf.setTextColor(tr, tg, tb);
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(3.5);
+                let lbl = act.title;
+                const maxW = bw - 2;
+                while (pdf.getTextWidth(lbl) > maxW && lbl.length > 1) lbl = lbl.slice(0, -1);
+                if (lbl !== act.title) lbl = lbl.slice(0, -1) + '…';
+                pdf.text(lbl, bx + 1, cy + yOff + 2.7);
+              }
+
+              cellY[dstr] = (cellY[dstr] || 0) + 1;
+            });
+          });
+
+          // week numbers
+          if (wn) {
+            for (let dn = 1; dn <= dim; dn++) {
+              const ci = off + dn - 1, dc = ci % 7;
+              if (dc === 0) {
+                const wr = Math.floor(ci / 7), cy = gridTop + wr * cellH;
+                const wk = wkNum(new Date(year, mi, dn));
+                const wbl = blend(pri, 220);
+                pdf.setFillColor(wbl[0], wbl[1], wbl[2]); pdf.rect(mx, cy, wkW, cellH, 'F');
+                pdf.setDrawColor(210, 220, 232); pdf.setLineWidth(0.1); pdf.rect(mx, cy, wkW, cellH, 'S');
+                const [pr, pg, pb] = fr(pri); pdf.setTextColor(pr, pg, pb);
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4);
+                pdf.text(String(wk), mx + wkW / 2, cy + cellH / 2 + 1.5, { align: 'center' });
+              }
+            }
+          }
+
+          // notes
+          if (nt) {
+            const ny = my + mh - notH;
+            pdf.setFillColor(250, 251, 253); pdf.rect(mx, ny, mw, notH, 'F');
+            sd('#dde5ec'); pdf.setLineWidth(0.15); pdf.rect(mx, ny, mw, notH, 'S');
+            pdf.setTextColor(185, 190, 198); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(4.5);
+            pdf.text('NOTAS', mx + 2.5, ny + 4);
+            pdf.setDrawColor(215, 222, 230); pdf.setLineWidth(0.12);
+            pdf.line(mx + 2, ny + 7, mx + mw - 2, ny + 7);
+            pdf.line(mx + 2, ny + 9.5, mx + mw - 2, ny + 9.5);
+          }
+
+          // outer border
+          const [pr, pg, pb] = fr(pri); pdf.setDrawColor(pr, pg, pb); pdf.setLineWidth(0.4);
+          pdf.rect(mx, my, mw, mh, 'S');
+        });
+
+        // FOOTER
+        const fy = PH - M - 4;
+        pdf.setFillColor(ar, ag, ab); pdf.rect(M, fy, CW, 0.7, 'F');
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.setTextColor(140, 150, 162);
+        pdf.text('United Nations Office for the Coordination of Humanitarian Affairs (OCHA)', M, fy + 4);
+        const [pr, pg, pb] = fr(pri); pdf.setTextColor(pr, pg, pb);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(5.5);
+        pdf.text(`OCHA  ·  ${year}  ·  ${pi + 1} / ${pages.length}`, PW - M, fy + 4, { align: 'right' });
+      });
+
+      const safe = title.replace(/[^a-zA-Z0-9_\-]/g, '_').substring(0, 30);
+      pdf.save(`OCHA_Calendar_${year}_${orientation}_${safe}.pdf`);
+    }
+
+    // ── INIT ──
+    buildMonths();
+    renderActList();
+    render();
+
+    async function loadActs() {
+      const { data, error } = await sb.from('activities').select('*');
+      if (data && data.length) {
+        S.acts = data;
+        render(); renderActList();
+      }
+    }
+    loadActs();
+  </script>
+</body>
+
+</html>
