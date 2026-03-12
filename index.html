@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OCHA Calendar Generator</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root {
       --ob: #1a6fa8;
@@ -946,11 +948,23 @@
       </div>
 
       <div class="sb-section">
-        <div class="sb-title" onclick="toggleSb(this)">Exportar <span>▾</span></div>
+        <div class="sb-title" onclick="toggleSb(this)">Exportar Calendario <span>▾</span></div>
         <div class="sb-body">
-          <button class="btn btn-p" onclick="exportPDF('portrait')">⬇ PDF Vertical A4</button>
-          <button class="btn btn-a" onclick="exportPDF('landscape')">⬇ PDF Horizontal A4</button>
+          <button class="btn btn-p" onclick="exportPDF('portrait')">📄 PDF Vertical A4</button>
+          <button class="btn btn-a" onclick="exportPDF('landscape')">📄 PDF Horizontal A4</button>
+          <button class="btn btn-o" onclick="exportImage('png')" style="border-color:#16a085;color:#16a085">🖼 Exportar
+            PNG</button>
+          <button class="btn btn-o" onclick="copyToClipboard()" style="border-color:#8e44ad;color:#8e44ad">📋 Copiar
+            Imagen</button>
           <button class="btn btn-o" onclick="window.print()">🖨 Imprimir</button>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title" onclick="toggleSb(this)">Exportar Datos <span>▾</span></div>
+        <div class="sb-body">
+          <button class="btn btn-o" onclick="exportExcel()"
+            style="border-color:#27ae60;color:#27ae60;background:#f0fdf4">📊 Actividades (Excel)</button>
         </div>
       </div>
 
@@ -996,6 +1010,27 @@
           <div class="csw" data-col="#c0392b" style="background:#c0392b"></div>
           <div class="csw" data-col="#555" style="background:#555"></div>
         </div>
+      </div>
+      <div class="fg">
+        <label>Tipología (Se rellenará al elegir color)</label>
+        <input type="text" id="mTypology" list="tlist" placeholder="Ej. Institucional, Personal, Misión...">
+        <datalist id="tlist">
+          <option value="Institucional (Azul Principal)"></option>
+          <option value="Institucional (Azul Oscuro)"></option>
+          <option value="Conversatorios (Naranja Principal)"></option>
+          <option value="Emergencia / Crítico (Rojo Oscuro)"></option>
+          <option value="Emergencia / Crítico (Rojo Vino)"></option>
+          <option value="Personal (Verde Claro)"></option>
+          <option value="Misión / Viaje (Verde Oscuro)"></option>
+          <option value="Entrenamiento (Verde Agua)"></option>
+          <option value="Reunión Externa (Morado)"></option>
+          <option value="Reunión Interna (Morado Oscuro)"></option>
+          <option value="Administrativo (Azul Opaco)"></option>
+          <option value="Logística (Naranja Claro)"></option>
+          <option value="Evento (Amarillo/Naranja)"></option>
+          <option value="Gestión (Azul Claro)"></option>
+          <option value="Otro / No especificado (Gris)"></option>
+        </datalist>
       </div>
       <div class="mactions">
         <button class="m-save" onclick="saveAct()">Guardar</button>
@@ -1055,16 +1090,59 @@
     // ── ORIENTATION ──
     function setOrient(o) { S.orient = o; document.getElementById('calPreview').className = 'cal-preview ' + o; document.getElementById('btnP').classList.toggle('on', o === 'portrait'); document.getElementById('btnL').classList.toggle('on', o === 'landscape'); }
 
-    // ── MODAL ──
     function openModal(dateStr, eid) {
       editId = eid || null;
       document.getElementById('overlay').classList.add('open');
       document.getElementById('mDel').style.display = eid ? 'block' : 'none';
-      if (eid) { const a = S.acts.find(x => x.id === eid); document.getElementById('mTitle').textContent = 'Editar actividad'; document.getElementById('mName').value = a.title; document.getElementById('mDesc').value = a.desc || ''; document.getElementById('mStart').value = a.start; document.getElementById('mEnd').value = a.end || ''; setMColor(a.color); }
-      else { document.getElementById('mTitle').textContent = 'Nueva actividad'; document.getElementById('mName').value = ''; document.getElementById('mDesc').value = ''; document.getElementById('mStart').value = dateStr || ''; document.getElementById('mEnd').value = ''; setMColor(S.accent); }
+      if (eid) {
+        const a = S.acts.find(x => x.id === eid);
+        document.getElementById('mTitle').textContent = 'Editar actividad';
+        document.getElementById('mName').value = a.title;
+        document.getElementById('mDesc').value = a.desc || '';
+        document.getElementById('mStart').value = a.start;
+        document.getElementById('mEnd').value = a.end || '';
+        setMColor(a.color);
+        document.getElementById('mTypology').value = a.typology || getTypology(a.color);
+      }
+      else {
+        document.getElementById('mTitle').textContent = 'Nueva actividad';
+        document.getElementById('mName').value = '';
+        document.getElementById('mDesc').value = '';
+        document.getElementById('mStart').value = dateStr || '';
+        document.getElementById('mEnd').value = '';
+        setMColor(S.accent);
+        document.getElementById('mTypology').value = getTypology(S.accent);
+      }
       setTimeout(() => document.getElementById('mName').focus(), 80);
     }
-    function setMColor(c) { mColor = c; document.querySelectorAll('#mColors .csw').forEach(s => s.classList.toggle('on', s.dataset.col === c)); }
+
+    function getTypology(color) {
+      const colorsMap = {
+        '#1a6fa8': 'Institucional (Azul Principal)',
+        '#0d4d7a': 'Institucional (Azul Oscuro)',
+        '#e8700a': 'Conversatorios (Naranja Principal)',
+        '#c0392b': 'Emergencia / Crítico (Rojo Oscuro)',
+        '#b22222': 'Emergencia / Crítico (Rojo Vino)',
+        '#27ae60': 'Personal (Verde Claro)',
+        '#1a7a4a': 'Misión / Viaje (Verde Oscuro)',
+        '#16a085': 'Entrenamiento (Verde Agua)',
+        '#8e44ad': 'Reunión Externa (Morado)',
+        '#6a3d9a': 'Reunión Interna (Morado Oscuro)',
+        '#2d6e8e': 'Administrativo (Azul Opaco)',
+        '#e67e22': 'Logística (Naranja Claro)',
+        '#f39c12': 'Evento (Amarillo/Naranja)',
+        '#2980b9': 'Gestión (Azul Claro)',
+        '#555': 'Otro / No especificado (Gris)'
+      };
+      return colorsMap[color.toLowerCase()] || '';
+    }
+
+    function setMColor(c) {
+      mColor = c;
+      document.querySelectorAll('#mColors .csw').forEach(s => s.classList.toggle('on', s.dataset.col === c));
+      const suggested = getTypology(c);
+      if (suggested) document.getElementById('mTypology').value = suggested;
+    }
     document.querySelectorAll('#mColors .csw').forEach(s => { s.onclick = () => setMColor(s.dataset.col); });
     function closeModal() { document.getElementById('overlay').classList.remove('open'); editId = null; }
     document.getElementById('overlay').addEventListener('click', e => { if (e.target === document.getElementById('overlay')) closeModal(); });
@@ -1076,13 +1154,15 @@
       if (!start) { alert('La fecha de inicio es obligatoria'); return; }
       if (end && end < start) { alert('La fecha fin no puede ser anterior al inicio'); return; }
       const desc = document.getElementById('mDesc').value;
+      const typo = document.getElementById('mTypology').value.trim() || getTypology(mColor);
+
       if (editId) {
         const a = S.acts.find(x => x.id === editId);
-        a.title = title; a.desc = desc; a.start = start; a.end = end; a.color = mColor;
-        await sb.from('activities').update({ title, desc, start, end, color: mColor }).eq('id', editId);
+        a.title = title; a.desc = desc; a.start = start; a.end = end; a.color = mColor; a.typology = typo;
+        await sb.from('activities').update({ title, desc, start, end, color: mColor, typology: typo }).eq('id', editId);
       }
       else {
-        const act = { id: uid(), title, desc, start, end, color: mColor };
+        const act = { id: uid(), title, desc, start, end, color: mColor, typology: typo };
         S.acts.push(act);
         await sb.from('activities').insert([act]);
       }
@@ -1430,6 +1510,84 @@
 
       const safe = title.replace(/[^a-zA-Z0-9_\-]/g, '_').substring(0, 30);
       pdf.save(`OCHA_Calendar_${year}_${orientation}_${safe}.pdf`);
+    }
+
+    // ════════════════════════════════════════
+    // IMAGE EXPORT & CLIPBOARD
+    // ════════════════════════════════════════
+    async function getCalendarCanvas() {
+      const el = document.getElementById('calPreview');
+      const canvas = await html2canvas(el, { scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' });
+      return canvas;
+    }
+
+    async function exportImage() {
+      const canvas = await getCalendarCanvas();
+      const year = parseInt(document.getElementById('calYear').value) || 2026;
+      const orient = S.orient;
+      const link = document.createElement('a');
+      link.download = `OCHA_Calendar_${year}_${orient}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function copyToClipboard() {
+      try {
+        const canvas = await getCalendarCanvas();
+        canvas.toBlob(async (blob) => {
+          try {
+            const item = new ClipboardItem({ 'image/png': blob });
+            await navigator.clipboard.write([item]);
+            alert('¡El calendario se ha copiado al portapapeles! Ya puedes pegarlo.');
+          } catch (err) {
+            alert('Error al copiar al portapapeles: ' + err.message);
+          }
+        });
+      } catch (err) {
+        alert('Error al generar la imagen: ' + err.message);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // EXCEL EXPORT
+    // ════════════════════════════════════════
+    function exportExcel() {
+      if (!S.acts || !S.acts.length) { alert('No hay actividades para exportar.'); return; }
+      const sortedActs = [...S.acts].sort((a, b) => a.start.localeCompare(b.start));
+
+      const colorsMap = {
+        '#1a6fa8': 'Institucional (Azul Principal)',
+        '#0d4d7a': 'Institucional (Azul Oscuro)',
+        '#e8700a': 'Conversatorios (Naranja Principal)',
+        '#c0392b': 'Emergencia / Crítico (Rojo Oscuro)',
+        '#b22222': 'Emergencia / Crítico (Rojo Vino)',
+        '#27ae60': 'Personal (Verde Claro)',
+        '#1a7a4a': 'Misión / Viaje (Verde Oscuro)',
+        '#16a085': 'Entrenamiento (Verde Agua)',
+        '#8e44ad': 'Reunión Externa (Morado)',
+        '#6a3d9a': 'Reunión Interna (Morado Oscuro)',
+        '#2d6e8e': 'Administrativo (Azul Opaco)',
+        '#e67e22': 'Logística (Naranja Claro)',
+        '#f39c12': 'Evento (Amarillo/Naranja)',
+        '#2980b9': 'Gestión (Azul Claro)',
+        '#555': 'Otro / No especificado (Gris)'
+      };
+
+      const data = sortedActs.map(act => ({
+        'Título de la Actividad': act.title,
+        'Descripción / Notas': act.desc || '',
+        'Tipología / Leyenda': act.typology || colorsMap[act.color.toLowerCase()] || 'Personalizado (' + act.color + ')',
+        'Fecha Inicio': act.start,
+        'Fecha Fin': act.end || act.start
+      }));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(data);
+      ws['!cols'] = [{ wch: 35 }, { wch: 45 }, { wch: 15 }, { wch: 15 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, ws, "Actividades");
+      const year = parseInt(document.getElementById('calYear').value) || 2026;
+      const title = document.getElementById('docTitle').value || 'OCHA';
+      const safeTitle = title.replace(/[^a-zA-Z0-9_\-]/g, '_').substring(0, 20);
+      XLSX.writeFile(wb, `Actividades_${safeTitle}_${year}.xlsx`);
     }
 
     // ── INIT ──
