@@ -193,28 +193,44 @@
     }
 
     .swatches {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-top: 3px
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 24px);
+      gap: 5px;
+      margin-top: 5px;
+      padding: 4px
     }
 
     .sw {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       cursor: pointer;
       border: 2px solid transparent;
-      transition: transform .15s
+      position: relative;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2)
     }
 
     .sw:hover {
-      transform: scale(1.2)
+      transform: scale(1.12);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3)
     }
 
     .sw.on {
-      border-color: #222;
-      transform: scale(1.15)
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #222, 0 2px 5px rgba(0,0,0,.3)
+    }
+
+    .sw.on::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,.5)
     }
 
     .tog-row {
@@ -317,8 +333,57 @@
       font-size: 10px
     }
 
+    .act-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px
+    }
+
+    .act-search {
+      width: 100%;
+      padding: 5px 8px 5px 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 11px;
+      outline: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 8px center
+    }
+
+    .act-search:focus { border-color: var(--ob) }
+
+    .act-type-sel {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 11px;
+      background: #fff;
+      cursor: pointer;
+      outline: none
+    }
+
+    .act-type-sel:focus { border-color: var(--ob) }
+
+    .act-filter-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .act-count-badge {
+      background: var(--ob);
+      color: #fff;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 600
+    }
+
+    .act-filter-active { color: var(--oa); font-size: 10px; font-weight: 600 }
+
     .act-list {
-      max-height: 130px;
+      max-height: 220px;
       overflow-y: auto;
       margin-bottom: 8px
     }
@@ -370,6 +435,89 @@
       overflow: auto;
       padding: 14px;
       background: var(--bg)
+    }
+
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: 6px;
+      padding: 10px 12px 8px;
+      border-top: 3px solid var(--ob);
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      min-width: 0;
+      overflow: hidden
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--od);
+      line-height: 1;
+      white-space: nowrap
+    }
+
+    .kpi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--og);
+      margin-top: 5px
+    }
+
+    .kpi-sub {
+      font-size: 9px;
+      color: #bbb;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .kpi-tipos {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .kpi-donut-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px
+    }
+
+    .kpi-donut {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #e8edf2
+    }
+
+    .kpi-donut::after {
+      content: '';
+      position: absolute;
+      inset: 13px;
+      background: #fff;
+      border-radius: 50%
+    }
+
+    .kpi-donut-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--od);
+      z-index: 1
     }
 
     .preview-bar {
@@ -758,10 +906,11 @@
     }
 
     .csw-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 24px);
       gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 3px
+      margin-top: 5px;
+      padding: 4px
     }
 
     .csw {
@@ -770,16 +919,31 @@
       border-radius: 50%;
       cursor: pointer;
       border: 2px solid transparent;
-      transition: transform .15s
+      position: relative;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2)
     }
 
     .csw:hover {
-      transform: scale(1.2)
+      transform: scale(1.12);
+      box-shadow: 0 2px 6px rgba(0,0,0,.3)
     }
 
     .csw.on {
-      border-color: #222;
-      transform: scale(1.15)
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #222, 0 2px 5px rgba(0,0,0,.3)
+    }
+
+    .csw.on::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,.5)
     }
 
     .mactions {
@@ -870,7 +1034,7 @@
           <div class="fg"><label>Título</label><input type="text" id="docTitle"
               value="OCHA Venezuela — Calendario 2026"></div>
           <div class="fg"><label>Subtítulo</label><input type="text" id="docSubtitle"
-              value="Sub-Oficina Maracaibo · Estados Occidente"></div>
+              value="Sub-Oficina OCHA Maracaibo · Estados Occidente"></div>
           <div class="fg"><label>Año</label><input type="number" id="calYear" value="2026" min="2020" max="2040"></div>
         </div>
       </div>
@@ -939,9 +1103,19 @@
         <div class="sb-title" onclick="toggleSb(this)">Actividades <span>▾</span></div>
         <div class="sb-body">
           <div class="hint">Clic en cualquier día del calendario para agregar actividades directamente.</div>
+          <div class="act-filter-bar">
+            <input type="text" id="actSearch" class="act-search" placeholder="Buscar actividad..." oninput="applyFilter()">
+            <select id="actTypeFilter" class="act-type-sel" onchange="applyFilter()">
+              <option value="">Todos los tipos</option>
+            </select>
+            <div class="act-filter-info">
+              <span id="actFilterLabel" class="act-filter-active"></span>
+              <span id="actCount" class="act-count-badge"></span>
+            </div>
+          </div>
           <div class="act-list" id="actList"></div>
-          <div style="display:flex;gap:4px">
-            <button class="btn btn-p" style="flex:2" onclick="openModal(null)">+ Nueva actividad</button>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn btn-p" style="flex:2;min-width:100px" onclick="openModal(null)">+ Nueva actividad</button>
             <button class="btn btn-o btn-sm" style="flex:1" onclick="clearAll()">Limpiar</button>
           </div>
         </div>
@@ -965,6 +1139,8 @@
         <div class="sb-body">
           <button class="btn btn-o" onclick="exportExcel()"
             style="border-color:#27ae60;color:#27ae60;background:#f0fdf4">📊 Actividades (Excel)</button>
+          <button class="btn btn-o" onclick="exportActivityReport()"
+            style="border-color:#1a6fa8;color:#1a6fa8;background:#eef4fa">📋 Informe PDF (lista)</button>
         </div>
       </div>
 
@@ -978,6 +1154,42 @@
           <button class="ob" id="btnL" onclick="setOrient('landscape')">Horizontal</button>
         </div>
       </div>
+      <div class="kpi-bar" id="kpiBar">
+        <div class="kpi-card" style="border-top-color:#1a6fa8">
+          <div class="kpi-val" id="kpi-total">—</div>
+          <div class="kpi-lbl">Actividades</div>
+          <div class="kpi-sub" id="kpi-total-sub"></div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#e8700a">
+          <div class="kpi-val" id="kpi-days">—</div>
+          <div class="kpi-lbl">Días ocupados</div>
+          <div class="kpi-sub" id="kpi-days-sub">días únicos con actividad</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#27ae60">
+          <div class="kpi-val" id="kpi-dur">—</div>
+          <div class="kpi-lbl">Días en actividad</div>
+          <div class="kpi-sub" id="kpi-dur-sub">días acumulados</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#6a3d9a">
+          <div class="kpi-tipos">
+            <div class="kpi-donut-wrap">
+              <div class="kpi-donut" id="kpi-donut"></div>
+              <div class="kpi-donut-num" id="kpi-donut-num">—</div>
+            </div>
+            <div>
+              <div class="kpi-val" id="kpi-types">—</div>
+              <div class="kpi-lbl">Tipos distintos</div>
+              <div class="kpi-sub" id="kpi-types-sub"></div>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#2d6e8e">
+          <div class="kpi-val" id="kpi-month">—</div>
+          <div class="kpi-lbl">Este mes</div>
+          <div class="kpi-sub" id="kpi-month-sub"></div>
+        </div>
+      </div>
+
       <div class="cal-preview portrait" id="calPreview"></div>
     </div>
   </div><!-- /app-body -->
@@ -1016,7 +1228,6 @@
         <input type="text" id="mTypology" list="tlist" placeholder="Ej. Institucional, Personal, Misión...">
         <datalist id="tlist">
           <option value="Institucional (Azul Principal)"></option>
-          <option value="Institucional (Azul Oscuro)"></option>
           <option value="Conversatorios (Naranja Principal)"></option>
           <option value="Emergencia / Crítico (Rojo Oscuro)"></option>
           <option value="Emergencia / Crítico (Rojo Vino)"></option>
@@ -1031,6 +1242,16 @@
           <option value="Gestión (Azul Claro)"></option>
           <option value="Otro / No especificado (Gris)"></option>
         </datalist>
+      </div>
+      <div class="fg">
+        <label>Responsable</label>
+        <select id="mResponsible">
+          <option value="">— Sin asignar —</option>
+          <option value="Laura Solórzano" selected>Laura Solórzano · Jefa Sub-Oficina</option>
+          <option value="Antonio García">Antonio García · Asistente Programas Falcón</option>
+          <option value="Enrique Luzandor">Enrique Luzandor · Driver</option>
+          <option value="Jhozman Camacho">Jhozman Camacho · Manejo de Información</option>
+        </select>
       </div>
       <div class="mactions">
         <button class="m-save" onclick="saveAct()">Guardar</button>
@@ -1070,7 +1291,14 @@
       return r;
     }
 
-    function actsForDate(dateStr) { return S.acts.filter(a => actDays(a).includes(dateStr)) }
+    let _visActs = null; // filtered snapshot, rebuilt by applyFilter() before render
+    function actsForDate(dateStr) { return (_visActs || S.acts).filter(a => actDays(a).includes(dateStr)); }
+
+    function applyFilter() {
+      _visActs = getFilteredActs();
+      renderActList();
+      render();
+    }
 
     // ── SIDEBAR TOGGLE ──
     function toggleSb(el) { const b = el.nextElementSibling; const a = el.querySelector('span:last-child'); const open = b.style.maxHeight !== '0px' && b.style.maxHeight !== ''; b.style.maxHeight = open ? '0px' : (b.scrollHeight + 500) + 'px'; a.textContent = open ? '▸' : '▾'; }
@@ -1090,19 +1318,34 @@
     // ── ORIENTATION ──
     function setOrient(o) { S.orient = o; document.getElementById('calPreview').className = 'cal-preview ' + o; document.getElementById('btnP').classList.toggle('on', o === 'portrait'); document.getElementById('btnL').classList.toggle('on', o === 'landscape'); }
 
+    function encDesc(notes, responsible) {
+      if (!responsible) return notes || '';
+      return JSON.stringify({ n: notes || '', r: responsible });
+    }
+    function decDesc(raw) {
+      if (!raw) return { notes: '', responsible: '' };
+      try {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object' && 'r' in p) return { notes: p.n || '', responsible: p.r || '' };
+      } catch(e) {}
+      return { notes: raw, responsible: '' };
+    }
+
     function openModal(dateStr, eid) {
       editId = eid || null;
       document.getElementById('overlay').classList.add('open');
       document.getElementById('mDel').style.display = eid ? 'block' : 'none';
       if (eid) {
         const a = S.acts.find(x => x.id === eid);
+        const d = decDesc(a.desc);
         document.getElementById('mTitle').textContent = 'Editar actividad';
         document.getElementById('mName').value = a.title;
-        document.getElementById('mDesc').value = a.desc || '';
+        document.getElementById('mDesc').value = d.notes;
         document.getElementById('mStart').value = a.start;
         document.getElementById('mEnd').value = a.end || '';
         setMColor(a.color);
         document.getElementById('mTypology').value = a.typology || getTypology(a.color);
+        document.getElementById('mResponsible').value = a.responsible || d.responsible || '';
       }
       else {
         document.getElementById('mTitle').textContent = 'Nueva actividad';
@@ -1112,6 +1355,7 @@
         document.getElementById('mEnd').value = '';
         setMColor(S.accent);
         document.getElementById('mTypology').value = getTypology(S.accent);
+        document.getElementById('mResponsible').value = 'Laura Solórzano';
       }
       setTimeout(() => document.getElementById('mName').focus(), 80);
     }
@@ -1119,7 +1363,7 @@
     function getTypology(color) {
       const colorsMap = {
         '#1a6fa8': 'Institucional (Azul Principal)',
-        '#0d4d7a': 'Institucional (Azul Oscuro)',
+        '#0d4d7a': 'Institucional (Azul Principal)',
         '#e8700a': 'Conversatorios (Naranja Principal)',
         '#c0392b': 'Emergencia / Crítico (Rojo Oscuro)',
         '#b22222': 'Emergencia / Crítico (Rojo Vino)',
@@ -1153,20 +1397,22 @@
       if (!title) { alert('El título es obligatorio'); return; }
       if (!start) { alert('La fecha de inicio es obligatoria'); return; }
       if (end && end < start) { alert('La fecha fin no puede ser anterior al inicio'); return; }
-      const desc = document.getElementById('mDesc').value;
+      const notes = document.getElementById('mDesc').value;
+      const responsible = document.getElementById('mResponsible').value;
       const typo = document.getElementById('mTypology').value.trim() || getTypology(mColor);
+      const desc = encDesc(notes, responsible);
 
       if (editId) {
         const a = S.acts.find(x => x.id === editId);
-        a.title = title; a.desc = desc; a.start = start; a.end = end; a.color = mColor; a.typology = typo;
+        a.title = title; a.desc = desc; a.responsible = responsible; a.start = start; a.end = end; a.color = mColor; a.typology = typo;
         await sb.from('activities').update({ title, desc, start, end, color: mColor, typology: typo }).eq('id', editId);
       }
       else {
-        const act = { id: uid(), title, desc, start, end, color: mColor, typology: typo };
+        const act = { id: uid(), title, desc, responsible, start, end, color: mColor, typology: typo };
         S.acts.push(act);
-        await sb.from('activities').insert([act]);
+        await sb.from('activities').insert([{ id: act.id, title, desc, start, end, color: mColor, typology: typo }]);
       }
-      closeModal(); render(); renderActList();
+      closeModal(); render(); populateTypeFilter(); renderActList();
     }
     async function deleteAct() {
       if (!confirm('¿Eliminar esta actividad?')) return;
@@ -1179,16 +1425,148 @@
       if (!S.acts.length) return;
       if (!confirm('¿Borrar todas las actividades?')) return;
       const ids = S.acts.map(a => a.id);
-      S.acts = []; render(); renderActList();
+      S.acts = [];
+      document.getElementById('actSearch').value = '';
+      document.getElementById('actTypeFilter').value = '';
+      _visActs = null;
+      render(); populateTypeFilter(); renderActList();
       if (ids.length) await sb.from('activities').delete().in('id', ids);
     }
 
+    // ── KPI PANEL ──
+    const TYPO_COLOR = {
+      'Institucional (Azul Principal)':    '#1a6fa8',
+      'Reunión Interna (Morado Oscuro)':   '#4a235a',
+      'Reunión Externa (Morado)':          '#8e44ad',
+      'Personal (Verde Claro)':            '#27ae60',
+      'Misión / Viaje (Verde Oscuro)':     '#1a7a4a',
+      'Administrativo (Azul Opaco)':       '#2d6e8e',
+      'Gestión (Azul Claro)':              '#4da3d9',
+      'Logística (Naranja Claro)':         '#e8700a',
+      'Emergencia / Crítico (Rojo Oscuro)':'#b22222',
+      'Emergencia / Crítico (Rojo Vino)':  '#8b0000',
+      'Evento (Amarillo/Naranja)':         '#d4870a',
+      'Otro / No especificado (Gris)':     '#777',
+    };
+
+    function renderKPIs() {
+      const acts = _visActs || S.acts;
+      const allTotal = S.acts.length;
+      const total = acts.length;
+
+      // Unique days covered
+      const daySet = new Set();
+      acts.forEach(a => {
+        const s = new Date(a.start + 'T00:00:00');
+        const e = a.end ? new Date(a.end + 'T00:00:00') : new Date(s);
+        for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1))
+          daySet.add(d.toISOString().slice(0, 10));
+      });
+
+      // Total accumulated days
+      const totalDays = acts.reduce((sum, a) => {
+        const s = new Date(a.start + 'T00:00:00');
+        const e = a.end ? new Date(a.end + 'T00:00:00') : new Date(s);
+        return sum + Math.round((e - s) / 86400000) + 1;
+      }, 0);
+
+      // Types distribution
+      const typMap = {};
+      acts.forEach(a => {
+        const k = a.typology || 'Otro / No especificado (Gris)';
+        typMap[k] = (typMap[k] || 0) + 1;
+      });
+      const typEntries = Object.entries(typMap).sort((a, b) => b[1] - a[1]);
+      const typCount = typEntries.length;
+
+      // This month
+      const now = new Date();
+      const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const monthActs = acts.filter(a => a.start.slice(0, 7) === thisMonth).length;
+
+      // Update DOM
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-total-sub').textContent =
+        total < allTotal ? `de ${allTotal} totales (filtrado)` : `${new Set(acts.map(a => a.start.slice(0,4))).size} año(s) registrado(s)`;
+      document.getElementById('kpi-days').textContent = daySet.size;
+      document.getElementById('kpi-dur').textContent = totalDays;
+      document.getElementById('kpi-types').textContent = typCount;
+      document.getElementById('kpi-donut-num').textContent = typCount;
+      document.getElementById('kpi-types-sub').textContent =
+        typEntries.length ? typEntries[0][0].replace(/ \(.*\)$/, '') : '';
+      document.getElementById('kpi-month').textContent = monthActs;
+      document.getElementById('kpi-month-sub').textContent =
+        now.toLocaleString('es', { month: 'long', year: 'numeric' });
+
+      // Donut chart via conic-gradient
+      if (total && typEntries.length) {
+        let pct = 0;
+        const stops = typEntries.map(([typ, cnt]) => {
+          const color = TYPO_COLOR[typ] || '#aaa';
+          const share = (cnt / total) * 100;
+          const seg = `${color} ${pct.toFixed(1)}% ${(pct + share).toFixed(1)}%`;
+          pct += share;
+          return seg;
+        });
+        document.getElementById('kpi-donut').style.background =
+          `conic-gradient(${stops.join(', ')})`;
+      } else {
+        document.getElementById('kpi-donut').style.background = '#e8edf2';
+      }
+    }
+
     // ── SIDEBAR ACT LIST ──
+    const RESP_INITIALS = { 'Laura Solórzano': 'LS', 'Antonio García': 'AG', 'Enrique Luzandor': 'EL', 'Jhozman Camacho': 'JC' };
+    const RESP_COLOR = { 'Laura Solórzano': '#1a6fa8', 'Antonio García': '#6d3b8a', 'Enrique Luzandor': '#e8700a', 'Jhozman Camacho': '#27ae60' };
+
+    function getFilteredActs() {
+      const q   = (document.getElementById('actSearch')?.value || '').toLowerCase().trim();
+      const typ = document.getElementById('actTypeFilter')?.value || '';
+      const base = [...S.acts].sort((a, b) => a.start.localeCompare(b.start));
+      if (!q && !typ) { _visActs = null; return base; }
+      return base.filter(a => {
+        const matchQ = !q || a.title.toLowerCase().includes(q) ||
+          decDesc(a.desc).notes.toLowerCase().includes(q);
+        const matchT = !typ || a.typology === typ;
+        return matchQ && matchT;
+      });
+    }
+
+    function populateTypeFilter() {
+      const sel = document.getElementById('actTypeFilter');
+      if (!sel) return;
+      const current = sel.value;
+      const types = [...new Set(S.acts.map(a => a.typology).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">Todos los tipos</option>' +
+        types.map(t => `<option value="${t}"${t === current ? ' selected' : ''}>${t.replace(/ \(.*\)$/, '')}</option>`).join('');
+    }
+
     function renderActList() {
+      renderKPIs();
       const el = document.getElementById('actList');
-      if (!S.acts.length) { el.innerHTML = '<div style="font-size:11px;color:#bbb;padding:4px 0">Sin actividades</div>'; return; }
-      const sorted = [...S.acts].sort((a, b) => a.start.localeCompare(b.start));
-      el.innerHTML = sorted.map(a => `<div class="act-item" onclick="openModal(null,'${a.id}')" style="border-left:3px solid ${a.color}"><div class="act-dot" style="background:${a.color}"></div><div class="act-info"><div class="act-name">${a.title}</div><div class="act-dates">${a.start}${a.end && a.end !== a.start ? ' → ' + a.end : ''}</div></div></div>`).join('');
+      const filtered = getFilteredActs();
+      const total = S.acts.length;
+      const q   = (document.getElementById('actSearch')?.value || '').trim();
+      const typ = document.getElementById('actTypeFilter')?.value || '';
+      const isFiltered = q || typ;
+
+      document.getElementById('actCount').textContent = isFiltered
+        ? `${filtered.length} / ${total}` : `${total}`;
+      document.getElementById('actFilterLabel').textContent = isFiltered
+        ? (typ ? typ.replace(/ \(.*\)$/, '') : '') + (q && typ ? ' · ' : '') + (q ? `"${q}"` : '')
+        : '';
+
+      if (!filtered.length) {
+        el.innerHTML = `<div style="font-size:11px;color:#bbb;padding:4px 0">${total ? 'Sin resultados para el filtro.' : 'Sin actividades'}</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(a => {
+        const resp = a.responsible || decDesc(a.desc).responsible || '';
+        const ini = RESP_INITIALS[resp] || '';
+        const rc = RESP_COLOR[resp] || '#aaa';
+        const badge = ini ? `<div style="min-width:20px;height:20px;border-radius:50%;background:${rc};color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:4px">${ini}</div>` : '';
+        return `<div class="act-item" onclick="openModal(null,'${a.id}')" style="border-left:3px solid ${a.color}"><div class="act-dot" style="background:${a.color}"></div><div class="act-info"><div class="act-name">${a.title}</div><div class="act-dates">${a.start}${a.end && a.end !== a.start ? ' → ' + a.end : ''}</div></div>${badge}</div>`;
+      }).join('');
     }
 
     // ── MAIN RENDER ──
@@ -1557,7 +1935,7 @@
 
       const colorsMap = {
         '#1a6fa8': 'Institucional (Azul Principal)',
-        '#0d4d7a': 'Institucional (Azul Oscuro)',
+        '#0d4d7a': 'Institucional (Azul Principal)',
         '#e8700a': 'Conversatorios (Naranja Principal)',
         '#c0392b': 'Emergencia / Crítico (Rojo Oscuro)',
         '#b22222': 'Emergencia / Crítico (Rojo Vino)',
@@ -1590,6 +1968,336 @@
       XLSX.writeFile(wb, `Actividades_${safeTitle}_${year}.xlsx`);
     }
 
+    // ════════════════════════════════════════
+    // ACTIVITY REPORT PDF EXPORT
+    // ════════════════════════════════════════
+    async function exportActivityReport() {
+      if (!S.acts || !S.acts.length) { alert('No hay actividades para exportar.'); return; }
+
+      const { jsPDF } = window.jspdf;
+      const year  = parseInt(document.getElementById('calYear').value) || 2026;
+      const title = document.getElementById('docTitle').value   || 'OCHA Venezuela';
+      const sub   = document.getElementById('docSubtitle').value || '';
+      const pri   = S.primary, acc = S.accent;
+
+      const sorted = getFilteredActs();
+      if (!sorted.length) { alert('No hay actividades que coincidan con el filtro activo.'); return; }
+      const activeTypFilter = document.getElementById('actTypeFilter')?.value || '';
+      const activeSearch    = (document.getElementById('actSearch')?.value || '').trim();
+      const filterLabel = [
+        activeTypFilter ? activeTypFilter.replace(/ \(.*\)$/, '') : '',
+        activeSearch    ? `"${activeSearch}"` : ''
+      ].filter(Boolean).join(' · ');
+
+      const MNF = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const MNA = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const TMAP = {
+        'Institucional (Azul Principal)':    'Institucional',
+        'Reunión Interna (Morado Oscuro)':   'Reunión Interna',
+        'Reunión Externa (Morado)':          'Reunión Externa',
+        'Personal (Verde Claro)':            'Personal / R&R',
+        'Misión / Viaje (Verde Oscuro)':     'Misión / Viaje',
+        'Administrativo (Azul Opaco)':       'Administrativo / IM',
+        'Gestión (Azul Claro)':              'Gestión / Coordinación',
+        'Logística (Naranja Claro)':         'RRHH',
+        'Emergencia / Crítico (Rojo Oscuro)':'Emergencia',
+        'Emergencia / Crítico (Rojo Vino)':  'Emergencia',
+        'Evento (Amarillo/Naranja)':         'Evento / Taller',
+        'Otro / No especificado (Gris)':     'Otro',
+      };
+
+      function fmtRange(s, e) {
+        const sd = new Date(s + 'T00:00:00');
+        if (!e || e === s) return `${sd.getDate()} ${MNA[sd.getMonth()]} ${sd.getFullYear()}`;
+        const ed = new Date(e + 'T00:00:00');
+        if (sd.getMonth() === ed.getMonth() && sd.getFullYear() === ed.getFullYear())
+          return `${sd.getDate()}–${ed.getDate()} ${MNA[sd.getMonth()]} ${sd.getFullYear()}`;
+        return `${sd.getDate()} ${MNA[sd.getMonth()]}–${ed.getDate()} ${MNA[ed.getMonth()]} ${ed.getFullYear()}`;
+      }
+
+      function getDays(s, e) {
+        const a = new Date(s + 'T00:00:00'), b = (e && e !== s) ? new Date(e + 'T00:00:00') : a;
+        return Math.round((b - a) / 86400000) + 1;
+      }
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      pdf.setProperties({ title: `Informe de Actividades ${year}`, author: 'OCHA Venezuela', creator: 'OCHA Calendar Generator' });
+
+      const PW = 210, PH = 297, M = 14, CW = PW - M * 2; // CW = 182
+
+      function fr(hex) {
+        let h = (hex || '#1a6fa8').replace('#', '');
+        if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+        const n = parseInt(h, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      const sf = h => { const [r,g,b]=fr(h); pdf.setFillColor(r,g,b); };
+      const st = h => { const [r,g,b]=fr(h); pdf.setTextColor(r,g,b); };
+
+      const [pr,pg,pb] = fr(pri);
+      const [ar,ag,ab] = fr(acc);
+
+      // Column widths: bar(2)+num(7)+date(34)+tit(60)+typ(34)+resp(25)+dur(20) = 182 = CW
+      const C = { bar:2, num:7, date:34, tit:60, typ:34, resp:25, dur:20 };
+      const cx = {
+        num:  M + C.bar,
+        date: M + C.bar + C.num,
+        tit:  M + C.bar + C.num + C.date,
+        typ:  M + C.bar + C.num + C.date + C.tit,
+        resp: M + C.bar + C.num + C.date + C.tit + C.typ,
+        dur:  M + C.bar + C.num + C.date + C.tit + C.typ + C.resp,
+        end:  M + CW
+      };
+      const RSHORT = { 'Laura Solórzano':'L. Solórzano', 'Antonio García':'A. García', 'Enrique Luzandor':'E. Luzandor', 'Jhozman Camacho':'J. Camacho' };
+      const RCOL   = { 'Laura Solórzano':'#1a6fa8', 'Antonio García':'#6d3b8a', 'Enrique Luzandor':'#e8700a', 'Jhozman Camacho':'#27ae60' };
+
+      const ROW_H = 7.5, MON_H = 6.5, TBL_H = 6.5, SUMM_H = 7;
+      const FOOT_Y = PH - M - 9;
+      let y = M, pageNum = 1;
+
+      const mCount = {};
+      sorted.forEach(a => { const k = a.start.slice(0,7); mCount[k] = (mCount[k]||0)+1; });
+
+      function drawFooter() {
+        sf('#f0f4f8'); pdf.rect(M, FOOT_Y, CW, 8, 'F');
+        pdf.setFillColor(ar,ag,ab); pdf.rect(M, FOOT_Y, CW, 0.5, 'F');
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(5.8); pdf.setTextColor(140,155,170);
+        pdf.text('United Nations Office for the Coordination of Humanitarian Affairs (OCHA)  ·  Informe de Actividades', M+2, FOOT_Y+5);
+        pdf.setFont('helvetica','bold'); pdf.setTextColor(pr,pg,pb);
+        pdf.text(`Página ${pageNum}`, cx.end-1, FOOT_Y+5, {align:'right'});
+      }
+
+      function drawTableHeader() {
+        sf(pri); pdf.rect(M, y, CW, TBL_H, 'F');
+        pdf.setFillColor(ar,ag,ab); pdf.rect(M, y, C.bar, TBL_H, 'F');
+        pdf.setFont('helvetica','bold'); pdf.setFontSize(6.2); st('#ffffff');
+        pdf.text('N°',            cx.num  + C.num/2,  y+4.5, {align:'center'});
+        pdf.text('FECHA',         cx.date + 1.5,       y+4.5);
+        pdf.text('ACTIVIDAD',     cx.tit  + 1.5,       y+4.5);
+        pdf.text('CLASIFICACIÓN', cx.typ  + 1.5,       y+4.5);
+        pdf.text('RESPONSABLE',   cx.resp + 1.5,       y+4.5);
+        pdf.text('DÍAS',          cx.dur  + C.dur/2,   y+4.5, {align:'center'});
+        y += TBL_H;
+      }
+
+      function checkPage(need, addHeader = true) {
+        if (y + need > FOOT_Y - 1) {
+          drawFooter(); pdf.addPage(); pageNum++; y = M + 3;
+          if (addHeader) drawTableHeader();
+        }
+      }
+
+      // ── FIRST PAGE HEADER ──────────────────────────────────────────
+      const HDR = 32;
+      const YEAR_W = 28; // dedicated year block width (rightmost)
+      sf(pri); pdf.rect(M, y, CW, HDR, 'F');
+      pdf.setFillColor(ar,ag,ab); pdf.rect(M, y, C.bar, HDR, 'F');
+      pdf.rect(M, y+HDR, CW, 1.3, 'F');
+      // Darker tint for year block
+      pdf.setFillColor(Math.max(0,pr-30), Math.max(0,pg-30), Math.max(0,pb-30));
+      pdf.rect(M+CW-YEAR_W, y, YEAR_W, HDR, 'F');
+
+      // ── Left: OCHA brand (up to ~62mm) ──
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(19); st('#ffffff');
+      pdf.text('OCHA', M+5, y+14);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(4.8); pdf.setTextColor(185,218,245);
+      pdf.text('United Nations Office for the', M+5, y+21);
+      pdf.text('Coordination of Humanitarian Affairs', M+5, y+25.5);
+
+      // ── Vertical separator ──
+      pdf.setDrawColor(255,255,255); pdf.setLineWidth(0.25);
+      pdf.line(M+64, y+5, M+64, y+HDR-5);
+
+      // ── Middle: report title (M+67 → M+CW-YEAR_W-3 = max ~87mm wide) ──
+      const MID_X = M+67;
+      const MID_MAX = CW - 67 - YEAR_W - 4; // ~83mm
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(13); st('#ffffff');
+      pdf.text('Informe de Actividades', MID_X, y+12);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(8); pdf.setTextColor(215,235,250);
+      pdf.text('Sub Oficina OCHA Maracaibo', MID_X, y+20);
+      if (sub) {
+        pdf.setFontSize(7); pdf.setTextColor(190,220,248);
+        let subTxt = sub;
+        while (subTxt.length > 1 && pdf.getTextWidth(subTxt) > MID_MAX) subTxt = subTxt.slice(0,-1);
+        if (subTxt !== sub) subTxt = subTxt.slice(0,-1) + '…';
+        pdf.text(subTxt, MID_X, y+27);
+      }
+
+      // ── Year: centered in right block ──
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(20); st('#ffffff');
+      pdf.text(String(year), M+CW-YEAR_W/2, y+21, {align:'center'});
+      y += HDR + 1.3 + 3;
+
+      // Info bar
+      const INFO_H = filterLabel ? 13 : 7;
+      sf('#eef4fb'); pdf.rect(M, y, CW, INFO_H, 'F');
+      pdf.setFillColor(pr,pg,pb); pdf.rect(M, y, C.bar, INFO_H, 'F');
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(7.5); st(pri);
+      pdf.text(title, M+5, y+4.8);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(7); pdf.setTextColor(100,115,130);
+      const pS = sorted[0] ? sorted[0].start : '';
+      const pE = sorted[sorted.length-1] ? sorted[sorted.length-1].start : '';
+      pdf.text(`${sorted.length} actividades  ·  Período: ${pS} → ${pE}`, cx.end-1, y+4.8, {align:'right'});
+      if (filterLabel) {
+        pdf.setFillColor(ar,ag,ab); pdf.rect(M, y+7, CW, 6, 'F');
+        pdf.setFont('helvetica','bold'); pdf.setFontSize(6.2); st('#ffffff');
+        pdf.text(`Filtrado por: ${filterLabel}`, M+5, y+11.2);
+        const total = S.acts.length;
+        if (sorted.length < total) {
+          pdf.setFont('helvetica','normal');
+          pdf.text(`${sorted.length} de ${total} actividades`, cx.end-1, y+11.2, {align:'right'});
+        }
+      }
+      y += INFO_H + 3;
+
+      drawTableHeader();
+
+      // ── ACTIVITY ROWS ──────────────────────────────────────────────
+      let lastMon = null;
+
+      sorted.forEach((act, idx) => {
+        const mon = act.start.slice(0,7);
+
+        // Month group header
+        if (mon !== lastMon) {
+          checkPage(MON_H + ROW_H);
+          const mi = parseInt(act.start.slice(5,7)) - 1;
+          const [r0,g0,b0] = fr(pri);
+          pdf.setFillColor(Math.min(255,r0+215), Math.min(255,g0+215), Math.min(255,b0+215));
+          pdf.rect(M, y, CW, MON_H, 'F');
+          pdf.setFillColor(pr,pg,pb); pdf.rect(M, y, C.bar, MON_H, 'F');
+          pdf.setFont('helvetica','bold'); pdf.setFontSize(7.5); pdf.setTextColor(pr,pg,pb);
+          pdf.text(`${MNF[mi].toUpperCase()}  ${act.start.slice(0,4)}`, M+5, y+4.5);
+          pdf.setFont('helvetica','normal'); pdf.setFontSize(6.5);
+          pdf.text(`${mCount[mon]} actividades`, cx.end-1, y+4.5, {align:'right'});
+          y += MON_H;
+          lastMon = mon;
+        }
+
+        checkPage(ROW_H);
+
+        // Row background (alternating)
+        if (idx % 2 === 0) pdf.setFillColor(247,251,255); else pdf.setFillColor(255,255,255);
+        pdf.rect(M, y, CW, ROW_H, 'F');
+
+        // Left color bar
+        const [cr,cg,cb] = fr(act.color);
+        pdf.setFillColor(cr,cg,cb); pdf.rect(M, y, C.bar, ROW_H, 'F');
+
+        // N°
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(5.8); pdf.setTextColor(185,195,210);
+        pdf.text(String(idx+1), cx.num+C.num/2, y+4.9, {align:'center'});
+
+        // Date
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(6.5); st('#34495e');
+        pdf.text(fmtRange(act.start, act.end), cx.date+1.5, y+4.9);
+
+        // Title (bold, truncated)
+        pdf.setFont('helvetica','bold'); pdf.setFontSize(7); st('#1a1a2e');
+        let tTxt = act.title || '';
+        while (tTxt.length > 1 && pdf.getTextWidth(tTxt) > C.tit - 3) tTxt = tTxt.slice(0,-1);
+        if (tTxt !== act.title) tTxt = tTxt.slice(0,-1) + '…';
+        pdf.text(tTxt, cx.tit+1.5, y+4.9);
+
+        // Typology (shortened)
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(6); st('#5a5a6a');
+        let tTyp = TMAP[act.typology] || act.typology || '—';
+        while (tTyp.length > 1 && pdf.getTextWidth(tTyp) > C.typ - 3) tTyp = tTyp.slice(0,-1);
+        pdf.text(tTyp, cx.typ+1.5, y+4.9);
+
+        // Responsible
+        const respName = act.responsible || decDesc(act.desc).responsible || '';
+        if (respName) {
+          const [rr,rg,rb] = fr(RCOL[respName] || '#888888');
+          pdf.setFillColor(rr,rg,rb);
+          pdf.roundedRect(cx.resp+1.5, y+1.5, C.resp-3, ROW_H-3, 1, 1, 'F');
+          pdf.setFont('helvetica','bold'); pdf.setFontSize(5.5); st('#ffffff');
+          let rTxt = RSHORT[respName] || respName;
+          while (rTxt.length > 1 && pdf.getTextWidth(rTxt) > C.resp-5) rTxt = rTxt.slice(0,-1);
+          pdf.text(rTxt, cx.resp + C.resp/2, y+4.9, {align:'center'});
+        }
+
+        // Duration
+        const days = getDays(act.start, act.end);
+        pdf.setFont('helvetica', days > 1 ? 'bold' : 'normal'); pdf.setFontSize(6.5);
+        pdf.setTextColor(days > 1 ? pr : 175, days > 1 ? pg : 185, days > 1 ? pb : 200);
+        pdf.text(days === 1 ? '1 día' : `${days} días`, cx.dur + C.dur/2, y+4.9, {align:'center'});
+
+        // Row separator
+        pdf.setDrawColor(220,228,238); pdf.setLineWidth(0.1);
+        pdf.line(M+C.bar, y+ROW_H, cx.end, y+ROW_H);
+        y += ROW_H;
+      });
+
+      // ── SUMMARY ───────────────────────────────────────────────────
+      y += 6;
+      const summEntries = (() => {
+        const m = {};
+        sorted.forEach(a => {
+          const k = TMAP[a.typology] || a.typology || 'Sin clasificar';
+          if (!m[k]) m[k] = { count:0, color: a.color };
+          m[k].count++;
+        });
+        return Object.entries(m)
+          .map(([k,v]) => ({ label:k, count:v.count, color:v.color }))
+          .sort((a,b) => b.count - a.count);
+      })();
+
+      checkPage(10 + summEntries.length * SUMM_H, false);
+
+      // Summary header
+      sf(pri); pdf.rect(M, y, CW, 8, 'F');
+      pdf.setFillColor(ar,ag,ab); pdf.rect(M, y, C.bar, 8, 'F');
+      pdf.setFont('helvetica','bold'); pdf.setFontSize(8.5); st('#ffffff');
+      pdf.text('RESUMEN POR CLASIFICACIÓN', M+5, y+5.5);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(7); pdf.setTextColor(215,232,248);
+      pdf.text(`Total: ${sorted.length} actividades`, cx.end-1, y+5.5, {align:'right'});
+      y += 8 + 1;
+
+      summEntries.forEach((e, i) => {
+        checkPage(SUMM_H, false);
+        if (i % 2 === 0) pdf.setFillColor(247,251,255); else pdf.setFillColor(255,255,255);
+        pdf.rect(M, y, CW, SUMM_H, 'F');
+        const [cr,cg,cb] = fr(e.color);
+        pdf.setFillColor(cr,cg,cb); pdf.rect(M, y, C.bar, SUMM_H, 'F');
+
+        // Color swatch
+        pdf.setFillColor(cr,cg,cb);
+        try { pdf.roundedRect(M+C.bar+2, y+1.8, 4, 3.5, 1, 1, 'F'); }
+        catch(_) { pdf.rect(M+C.bar+2, y+1.8, 4, 3.5, 'F'); }
+
+        // Label
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(7); st('#2c3e50');
+        pdf.text(e.label, M+C.bar+9, y+5);
+
+        // Count
+        pdf.setFont('helvetica','bold'); pdf.setFontSize(7.5); pdf.setTextColor(pr,pg,pb);
+        pdf.text(String(e.count), cx.end-22, y+5, {align:'right'});
+
+        // Progress bar
+        const barMaxW = 18, pct = e.count / sorted.length;
+        pdf.setFillColor(225,232,242);
+        try { pdf.roundedRect(cx.end-20, y+1.8, barMaxW, SUMM_H-3.5, 1, 1, 'F'); }
+        catch(_) { pdf.rect(cx.end-20, y+1.8, barMaxW, SUMM_H-3.5, 'F'); }
+        pdf.setFillColor(cr,cg,cb);
+        try { pdf.roundedRect(cx.end-20, y+1.8, Math.max(1.5, barMaxW*pct), SUMM_H-3.5, 1, 1, 'F'); }
+        catch(_) { pdf.rect(cx.end-20, y+1.8, Math.max(1.5, barMaxW*pct), SUMM_H-3.5, 'F'); }
+
+        // Percentage
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(5.5); pdf.setTextColor(130,145,160);
+        pdf.text(`${Math.round(pct*100)}%`, cx.end-1, y+5, {align:'right'});
+
+        pdf.setDrawColor(220,228,238); pdf.setLineWidth(0.1);
+        pdf.line(M+C.bar, y+SUMM_H, cx.end, y+SUMM_H);
+        y += SUMM_H;
+      });
+
+      drawFooter();
+
+      const safe = title.replace(/[^a-zA-Z0-9_\-]/g,'_').substring(0,30);
+      pdf.save(`Informe_Actividades_${year}_${safe}.pdf`);
+    }
+
     // ── INIT ──
     buildMonths();
     renderActList();
@@ -1598,8 +2306,11 @@
     async function loadActs() {
       const { data, error } = await sb.from('activities').select('*');
       if (data && data.length) {
-        S.acts = data;
-        render(); renderActList();
+        S.acts = data.map(a => {
+          const d = decDesc(a.desc);
+          return { ...a, responsible: a.responsible || d.responsible || '' };
+        });
+        render(); populateTypeFilter(); renderActList();
       }
     }
     loadActs();
