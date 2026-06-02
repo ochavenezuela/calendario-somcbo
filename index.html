@@ -833,10 +833,89 @@
       background: #fff;
       border-radius: 8px;
       padding: 22px;
-      width: 440px;
+      width: 480px;
       max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 8px 40px rgba(0, 0, 0, .22);
       position: relative
+    }
+
+    .type-sel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .type-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #ddd;
+      transition: background .2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2)
+    }
+
+    .type-sel-wrap select { flex: 1 }
+
+    .photo-zone {
+      border: 2px dashed #c8d6e0;
+      border-radius: 6px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: #aaa;
+      user-select: none;
+      transition: border-color .15s, background .15s
+    }
+
+    .photo-zone:hover, .photo-zone.drag {
+      border-color: var(--ob);
+      background: var(--ox);
+      color: var(--ob)
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .photo-thumb {
+      position: relative;
+      border-radius: 5px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: #eee
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .photo-thumb-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(0,0,0,.6);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0
     }
 
     .modal h3 {
@@ -1199,50 +1278,37 @@
     <div class="modal">
       <button class="mclose" onclick="closeModal()">×</button>
       <h3 id="mTitle">Nueva actividad</h3>
-      <div class="fg"><label>Título *</label><input type="text" id="mName"
-          placeholder="Ej. Reunión FLC, Misión de campo…"></div>
-      <div class="fg"><label>Descripción / Notas</label><textarea id="mDesc"
-          placeholder="Detalles opcionales…"></textarea></div>
+
+      <div class="fg">
+        <label>Título *</label>
+        <input type="text" id="mName" placeholder="Nombre de la actividad…">
+      </div>
+
       <div class="drow">
         <div class="fg"><label>Fecha inicio *</label><input type="date" id="mStart"></div>
         <div class="fg"><label>Fecha fin (multi-día)</label><input type="date" id="mEnd"></div>
       </div>
-      <div class="fg"><label>Color de la actividad</label>
-        <div class="csw-row" id="mColors">
-          <div class="csw on" data-col="#1a6fa8" style="background:#1a6fa8"></div>
-          <div class="csw" data-col="#e8700a" style="background:#e8700a"></div>
-          <div class="csw" data-col="#1a7a4a" style="background:#1a7a4a"></div>
-          <div class="csw" data-col="#b22222" style="background:#b22222"></div>
-          <div class="csw" data-col="#6a3d9a" style="background:#6a3d9a"></div>
-          <div class="csw" data-col="#2d6e8e" style="background:#2d6e8e"></div>
-          <div class="csw" data-col="#27ae60" style="background:#27ae60"></div>
-          <div class="csw" data-col="#e67e22" style="background:#e67e22"></div>
-          <div class="csw" data-col="#8e44ad" style="background:#8e44ad"></div>
-          <div class="csw" data-col="#16a085" style="background:#16a085"></div>
-          <div class="csw" data-col="#c0392b" style="background:#c0392b"></div>
-          <div class="csw" data-col="#555" style="background:#555"></div>
+
+      <div class="fg">
+        <label>Tipo de actividad *</label>
+        <div class="type-sel-wrap">
+          <div class="type-color-dot" id="mTypeColor"></div>
+          <select id="mTypology" onchange="onTypeSelect()">
+            <option value="">— Seleccionar tipo —</option>
+            <option value="Admin">Admin</option>
+            <option value="IM">IM — Manejo de Información</option>
+            <option value="Eventos / Convocatorias / Talleres">Eventos / Convocatorias / Talleres</option>
+            <option value="Gestión">Gestión</option>
+            <option value="Institucional">Institucional</option>
+            <option value="Misión / Viaje">Misión / Viaje</option>
+            <option value="Personal">Personal</option>
+            <option value="Reunión Externa">Reunión Externa</option>
+            <option value="Reunión Interna">Reunión Interna</option>
+            <option value="Recursos Humanos">Recursos Humanos</option>
+          </select>
         </div>
       </div>
-      <div class="fg">
-        <label>Tipología (Se rellenará al elegir color)</label>
-        <input type="text" id="mTypology" list="tlist" placeholder="Ej. Institucional, Personal, Misión...">
-        <datalist id="tlist">
-          <option value="Institucional (Azul Principal)"></option>
-          <option value="Conversatorios (Naranja Principal)"></option>
-          <option value="Emergencia / Crítico (Rojo Oscuro)"></option>
-          <option value="Emergencia / Crítico (Rojo Vino)"></option>
-          <option value="Personal (Verde Claro)"></option>
-          <option value="Misión / Viaje (Verde Oscuro)"></option>
-          <option value="Entrenamiento (Verde Agua)"></option>
-          <option value="Reunión Externa (Morado)"></option>
-          <option value="Reunión Interna (Morado Oscuro)"></option>
-          <option value="Administrativo (Azul Opaco)"></option>
-          <option value="Logística (Naranja Claro)"></option>
-          <option value="Evento (Amarillo/Naranja)"></option>
-          <option value="Gestión (Azul Claro)"></option>
-          <option value="Otro / No especificado (Gris)"></option>
-        </datalist>
-      </div>
+
       <div class="fg">
         <label>Responsable</label>
         <select id="mResponsible">
@@ -1253,6 +1319,26 @@
           <option value="Jhozman Camacho">Jhozman Camacho · Manejo de Información</option>
         </select>
       </div>
+
+      <div class="fg">
+        <label>Notas</label>
+        <textarea id="mDesc" rows="2" placeholder="Detalles opcionales…"></textarea>
+      </div>
+
+      <div class="fg">
+        <label>Fotos</label>
+        <div class="photo-zone" id="photoZone"
+          onclick="document.getElementById('photoInput').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handlePhotoDrop(event)">
+          📎 Arrastra imágenes aquí, pega con Ctrl+V o haz clic para subir
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none"
+          onchange="handlePhotoFiles(this.files)">
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+
       <div class="mactions">
         <button class="m-save" onclick="saveAct()">Guardar</button>
         <button class="m-del" id="mDel" style="display:none" onclick="deleteAct()">Eliminar</button>
@@ -1266,6 +1352,25 @@
     const sb = supabase.createClient('https://szqrlhygfxesnrklmrpz.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6cXJsaHlnZnhlc25ya2xtcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNDAwNTgsImV4cCI6MjA4ODkxNjA1OH0.sIXQKWx_IvWWv-ZGEYMoc734_wEHSOAqCDIIs1BcATo');
 
     // ── STATE ──
+    // ── TYPE SYSTEM ──
+    const TYPES = [
+      { id: 'Admin',                              color: '#2d6e8e' },
+      { id: 'IM',                                 color: '#1565c0' },
+      { id: 'Eventos / Convocatorias / Talleres', color: '#d4870a' },
+      { id: 'Gestión',                            color: '#4da3d9' },
+      { id: 'Institucional',                      color: '#1a6fa8' },
+      { id: 'Misión / Viaje',                     color: '#1a7a4a' },
+      { id: 'Personal',                           color: '#27ae60' },
+      { id: 'Reunión Externa',                    color: '#8e44ad' },
+      { id: 'Reunión Interna',                    color: '#4a235a' },
+      { id: 'Recursos Humanos',                   color: '#e8700a' },
+    ];
+    const TYPE_COLOR = Object.fromEntries(TYPES.map(t => [t.id, t.color]));
+    function typeColor(id) { return TYPE_COLOR[id] || '#1a6fa8'; }
+
+    const SUPABASE_URL = 'https://szqrlhygfxesnrklmrpz.supabase.co';
+    const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6cXJsaHlnZnhlc25ya2xtcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNDAwNTgsImV4cCI6MjA4ODkxNjA1OH0.sIXQKWx_IvWWv-ZGEYMoc734_wEHSOAqCDIIs1BcATo';
+
     const MN = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const MNS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     const DLM = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
@@ -1318,21 +1423,67 @@
     // ── ORIENTATION ──
     function setOrient(o) { S.orient = o; document.getElementById('calPreview').className = 'cal-preview ' + o; document.getElementById('btnP').classList.toggle('on', o === 'portrait'); document.getElementById('btnL').classList.toggle('on', o === 'landscape'); }
 
-    function encDesc(notes, responsible) {
-      if (!responsible) return notes || '';
-      return JSON.stringify({ n: notes || '', r: responsible });
+    function encDesc(notes, responsible, photos) {
+      if (!responsible && !photos?.length) return notes || '';
+      return JSON.stringify({ n: notes || '', r: responsible || '', p: photos || [] });
     }
     function decDesc(raw) {
-      if (!raw) return { notes: '', responsible: '' };
+      if (!raw) return { notes: '', responsible: '', photos: [] };
       try {
-        const p = JSON.parse(raw);
-        if (p && typeof p === 'object' && 'r' in p) return { notes: p.n || '', responsible: p.r || '' };
+        const o = JSON.parse(raw);
+        if (o && typeof o === 'object' && ('r' in o || 'p' in o))
+          return { notes: o.n || '', responsible: o.r || '', photos: o.p || [] };
       } catch(e) {}
-      return { notes: raw, responsible: '' };
+      return { notes: raw, responsible: '', photos: [] };
     }
+
+    let _editPhotos = []; // {url, isNew, file?, toDelete?}
+
+    function renderPhotoGrid() {
+      const grid = document.getElementById('photoGrid');
+      grid.innerHTML = _editPhotos.filter(p => !p.toDelete).map((p, i) =>
+        `<div class="photo-thumb">
+          <img src="${p.url}" onclick="window.open('${p.url}','_blank')">
+          <button class="photo-thumb-del" onclick="removePhoto(${i})" title="Eliminar">×</button>
+        </div>`
+      ).join('');
+    }
+
+    function removePhoto(idx) {
+      const p = _editPhotos[idx];
+      if (p.isNew && p.url.startsWith('blob:')) URL.revokeObjectURL(p.url);
+      else p.toDelete = true;
+      _editPhotos.splice(idx, 1);
+      renderPhotoGrid();
+    }
+
+    function handlePhotoFiles(files) {
+      [...files].forEach(file => {
+        _editPhotos.push({ url: URL.createObjectURL(file), isNew: true, file });
+      });
+      renderPhotoGrid();
+      document.getElementById('photoInput').value = '';
+    }
+
+    function handlePhotoDrop(e) {
+      e.preventDefault();
+      document.getElementById('photoZone').classList.remove('drag');
+      handlePhotoFiles(e.dataTransfer.files);
+    }
+
+    document.addEventListener('paste', e => {
+      if (!document.getElementById('overlay').classList.contains('open')) return;
+      const items = [...(e.clipboardData?.items || [])];
+      const imgs = items.filter(i => i.type.startsWith('image/'));
+      if (!imgs.length) return;
+      e.preventDefault();
+      imgs.forEach(i => { const f = i.getAsFile(); if (f) _editPhotos.push({ url: URL.createObjectURL(f), isNew: true, file: f }); });
+      renderPhotoGrid();
+    });
 
     function openModal(dateStr, eid) {
       editId = eid || null;
+      _editPhotos = [];
       document.getElementById('overlay').classList.add('open');
       document.getElementById('mDel').style.display = eid ? 'block' : 'none';
       if (eid) {
@@ -1343,29 +1494,40 @@
         document.getElementById('mDesc').value = d.notes;
         document.getElementById('mStart').value = a.start;
         document.getElementById('mEnd').value = a.end || '';
-        setMColor(a.color);
         document.getElementById('mTypology').value = a.typology || getTypology(a.color);
         document.getElementById('mResponsible').value = a.responsible || d.responsible || '';
-      }
-      else {
+        _editPhotos = (d.photos || []).map(url => ({ url, isNew: false }));
+        mColor = typeColor(a.typology) || a.color || '#1a6fa8';
+      } else {
         document.getElementById('mTitle').textContent = 'Nueva actividad';
         document.getElementById('mName').value = '';
         document.getElementById('mDesc').value = '';
         document.getElementById('mStart').value = dateStr || '';
         document.getElementById('mEnd').value = '';
-        setMColor(S.accent);
-        document.getElementById('mTypology').value = getTypology(S.accent);
+        document.getElementById('mTypology').value = 'Institucional';
         document.getElementById('mResponsible').value = 'Laura Solórzano';
+        mColor = typeColor('Institucional');
       }
+      onTypeSelect();
+      renderPhotoGrid();
       setTimeout(() => document.getElementById('mName').focus(), 80);
     }
 
     function getTypology(color) {
       const colorsMap = {
-        '#1a6fa8': 'Institucional (Azul Principal)',
-        '#0d4d7a': 'Institucional (Azul Principal)',
-        '#e8700a': 'Conversatorios (Naranja Principal)',
-        '#c0392b': 'Emergencia / Crítico (Rojo Oscuro)',
+        '#2d6e8e': 'Admin',
+        '#1565c0': 'IM',
+        '#d4870a': 'Eventos / Convocatorias / Talleres',
+        '#4da3d9': 'Gestión',
+        '#1a6fa8': 'Institucional',
+        '#0d4d7a': 'Institucional',
+        '#1a7a4a': 'Misión / Viaje',
+        '#27ae60': 'Personal',
+        '#8e44ad': 'Reunión Externa',
+        '#4a235a': 'Reunión Interna',
+        '#e8700a': 'Recursos Humanos',
+        // legacy mappings
+        '#c0392b': 'Gestión',
         '#b22222': 'Emergencia / Crítico (Rojo Vino)',
         '#27ae60': 'Personal (Verde Claro)',
         '#1a7a4a': 'Misión / Viaje (Verde Oscuro)',
@@ -1381,36 +1543,60 @@
       return colorsMap[color.toLowerCase()] || '';
     }
 
-    function setMColor(c) {
-      mColor = c;
-      document.querySelectorAll('#mColors .csw').forEach(s => s.classList.toggle('on', s.dataset.col === c));
-      const suggested = getTypology(c);
-      if (suggested) document.getElementById('mTypology').value = suggested;
+    function onTypeSelect() {
+      const sel = document.getElementById('mTypology');
+      mColor = typeColor(sel.value);
+      document.getElementById('mTypeColor').style.background = sel.value ? mColor : '#ddd';
     }
-    document.querySelectorAll('#mColors .csw').forEach(s => { s.onclick = () => setMColor(s.dataset.col); });
     function closeModal() { document.getElementById('overlay').classList.remove('open'); editId = null; }
     document.getElementById('overlay').addEventListener('click', e => { if (e.target === document.getElementById('overlay')) closeModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+    async function uploadPhoto(actId, file) {
+      const ext = file.name ? file.name.split('.').pop() : 'jpg';
+      const path = `${actId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/activity-photos/${path}`, {
+        method: 'POST',
+        headers: { 'apikey': ANON_KEY, 'Authorization': `Bearer ${ANON_KEY}`, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true' },
+        body: file
+      });
+      if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+      return `${SUPABASE_URL}/storage/v1/object/public/activity-photos/${path}`;
+    }
+
     async function saveAct() {
-      const title = document.getElementById('mName').value.trim(), start = document.getElementById('mStart').value, end = document.getElementById('mEnd').value || null;
+      const title = document.getElementById('mName').value.trim();
+      const start = document.getElementById('mStart').value;
+      const end = document.getElementById('mEnd').value || null;
       if (!title) { alert('El título es obligatorio'); return; }
       if (!start) { alert('La fecha de inicio es obligatoria'); return; }
       if (end && end < start) { alert('La fecha fin no puede ser anterior al inicio'); return; }
       const notes = document.getElementById('mDesc').value;
       const responsible = document.getElementById('mResponsible').value;
-      const typo = document.getElementById('mTypology').value.trim() || getTypology(mColor);
-      const desc = encDesc(notes, responsible);
+      const typo = document.getElementById('mTypology').value || 'Institucional';
+      mColor = typeColor(typo);
+
+      // Upload new photos
+      const actId = editId || uid();
+      const finalPhotos = [];
+      for (const p of _editPhotos.filter(x => !x.toDelete)) {
+        if (p.isNew && p.file) {
+          try { finalPhotos.push(await uploadPhoto(actId, p.file)); }
+          catch(e) { console.warn('Photo upload error:', e); finalPhotos.push(p.url); }
+        } else if (!p.toDelete) {
+          finalPhotos.push(p.url);
+        }
+      }
+      const desc = encDesc(notes, responsible, finalPhotos);
 
       if (editId) {
         const a = S.acts.find(x => x.id === editId);
-        a.title = title; a.desc = desc; a.responsible = responsible; a.start = start; a.end = end; a.color = mColor; a.typology = typo;
+        Object.assign(a, { title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos });
         await sb.from('activities').update({ title, desc, start, end, color: mColor, typology: typo }).eq('id', editId);
-      }
-      else {
-        const act = { id: uid(), title, desc, responsible, start, end, color: mColor, typology: typo };
+      } else {
+        const act = { id: actId, title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos };
         S.acts.push(act);
-        await sb.from('activities').insert([{ id: act.id, title, desc, start, end, color: mColor, typology: typo }]);
+        await sb.from('activities').insert([{ id: actId, title, desc, start, end, color: mColor, typology: typo }]);
       }
       closeModal(); render(); populateTypeFilter(); renderActList();
     }
@@ -1434,20 +1620,7 @@
     }
 
     // ── KPI PANEL ──
-    const TYPO_COLOR = {
-      'Institucional (Azul Principal)':    '#1a6fa8',
-      'Reunión Interna (Morado Oscuro)':   '#4a235a',
-      'Reunión Externa (Morado)':          '#8e44ad',
-      'Personal (Verde Claro)':            '#27ae60',
-      'Misión / Viaje (Verde Oscuro)':     '#1a7a4a',
-      'Administrativo (Azul Opaco)':       '#2d6e8e',
-      'Gestión (Azul Claro)':              '#4da3d9',
-      'Logística (Naranja Claro)':         '#e8700a',
-      'Emergencia / Crítico (Rojo Oscuro)':'#b22222',
-      'Emergencia / Crítico (Rojo Vino)':  '#8b0000',
-      'Evento (Amarillo/Naranja)':         '#d4870a',
-      'Otro / No especificado (Gris)':     '#777',
-    };
+    const TYPO_COLOR = TYPE_COLOR; // reuse the TYPES master map
 
     function renderKPIs() {
       const acts = _visActs || S.acts;
@@ -1991,20 +2164,7 @@
 
       const MNF = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
       const MNA = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-      const TMAP = {
-        'Institucional (Azul Principal)':    'Institucional',
-        'Reunión Interna (Morado Oscuro)':   'Reunión Interna',
-        'Reunión Externa (Morado)':          'Reunión Externa',
-        'Personal (Verde Claro)':            'Personal / R&R',
-        'Misión / Viaje (Verde Oscuro)':     'Misión / Viaje',
-        'Administrativo (Azul Opaco)':       'Administrativo / IM',
-        'Gestión (Azul Claro)':              'Gestión / Coordinación',
-        'Logística (Naranja Claro)':         'RRHH',
-        'Emergencia / Crítico (Rojo Oscuro)':'Emergencia',
-        'Emergencia / Crítico (Rojo Vino)':  'Emergencia',
-        'Evento (Amarillo/Naranja)':         'Evento / Taller',
-        'Otro / No especificado (Gris)':     'Otro',
-      };
+      const TMAP = Object.fromEntries(TYPES.map(t => [t.id, t.id]));
 
       function fmtRange(s, e) {
         const sd = new Date(s + 'T00:00:00');
@@ -2308,7 +2468,8 @@
       if (data && data.length) {
         S.acts = data.map(a => {
           const d = decDesc(a.desc);
-          return { ...a, responsible: a.responsible || d.responsible || '' };
+          const typo = a.typology || getTypology(a.color);
+          return { ...a, typology: typo, color: typeColor(typo) || a.color, responsible: d.responsible || '', photos: d.photos || [] };
         });
         render(); populateTypeFilter(); renderActList();
       }
