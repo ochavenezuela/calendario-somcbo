@@ -1571,34 +1571,45 @@
       if (!title) { alert('El título es obligatorio'); return; }
       if (!start) { alert('La fecha de inicio es obligatoria'); return; }
       if (end && end < start) { alert('La fecha fin no puede ser anterior al inicio'); return; }
-      const notes = document.getElementById('mDesc').value;
-      const responsible = document.getElementById('mResponsible').value;
-      const typo = document.getElementById('mTypology').value || 'Institucional';
-      mColor = typeColor(typo);
 
-      // Upload new photos
-      const actId = editId || uid();
-      const finalPhotos = [];
-      for (const p of _editPhotos.filter(x => !x.toDelete)) {
-        if (p.isNew && p.file) {
-          try { finalPhotos.push(await uploadPhoto(actId, p.file)); }
-          catch(e) { console.warn('Photo upload error:', e); finalPhotos.push(p.url); }
-        } else if (!p.toDelete) {
-          finalPhotos.push(p.url);
+      const btn = document.querySelector('.m-save');
+      if (btn && btn.disabled) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+      try {
+        const notes = document.getElementById('mDesc').value;
+        const responsible = document.getElementById('mResponsible').value;
+        const typo = document.getElementById('mTypology').value || 'Institucional';
+        mColor = typeColor(typo);
+
+        // Upload new photos
+        const actId = editId || uid();
+        const finalPhotos = [];
+        for (const p of _editPhotos.filter(x => !x.toDelete)) {
+          if (p.isNew && p.file) {
+            try { finalPhotos.push(await uploadPhoto(actId, p.file)); }
+            catch(e) { console.warn('Photo upload error:', e); finalPhotos.push(p.url); }
+          } else if (!p.toDelete) {
+            finalPhotos.push(p.url);
+          }
         }
-      }
-      const desc = encDesc(notes, responsible, finalPhotos);
+        const desc = encDesc(notes, responsible, finalPhotos);
 
-      if (editId) {
-        const a = S.acts.find(x => x.id === editId);
-        Object.assign(a, { title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos });
-        await sb.from('activities').update({ title, desc, start, end, color: mColor, typology: typo }).eq('id', editId);
-      } else {
-        const act = { id: actId, title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos };
-        S.acts.push(act);
-        await sb.from('activities').insert([{ id: actId, title, desc, start, end, color: mColor, typology: typo }]);
+        if (editId) {
+          const a = S.acts.find(x => x.id === editId);
+          Object.assign(a, { title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos });
+          await sb.from('activities').update({ title, desc, start, end, color: mColor, typology: typo }).eq('id', editId);
+        } else {
+          const act = { id: actId, title, desc, responsible, start, end, color: mColor, typology: typo, photos: finalPhotos };
+          S.acts.push(act);
+          await sb.from('activities').insert([{ id: actId, title, desc, start, end, color: mColor, typology: typo }]);
+        }
+        closeModal();
+        applyFilter();
+        populateTypeFilter();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
       }
-      closeModal(); render(); populateTypeFilter(); renderActList();
     }
     async function deleteAct() {
       if (!confirm('¿Eliminar esta actividad?')) return;
